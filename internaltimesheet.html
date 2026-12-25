@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn Internal Timesheet – CENNOS</title>
+<meta name="claude:search" content="Trang hướng dẫn sử dụng phân hệ Internal Timesheet trên Odoo cho CENNOS, đi từ khai báo master data, phân công Task, log và Submit, QA chấm lỗi, Rework, Confirm đến báo cáo và tạo Public Timesheet. Có mục lục cố định bên trái, sơ đồ luồng, bảng công thức, ví dụ, máy tính nhanh và hỏi đáp. Giao diện xanh dương kiểu tài liệu HDSD nội bộ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --b900:#0a3443;--b800:#0d4a60;--b700:#126580;--b600:#1a82a5;--b500:#309fc2;
+  --b100:light-dark(#d9eff7,#173a48);--b50:light-dark(#eef8fb,#11262f);
+  --pur:#7964a5;--pur50:light-dark(#f1edf8,#251f33);
+  --ink:light-dark(#16232a,#e4edf1);--ink2:light-dark(#3f525c,#b8c7cf);--ink3:light-dark(#687b85,#8ea1ab);
+  --line:light-dark(#d8e3e8,#26414d);--bg:light-dark(#f5f8fa,#0b1519);--card:light-dark(#ffffff,#101e24);--alt:light-dark(#f9fbfc,#13232a);
+  --red:light-dark(#b42318,#ff8a80);--red50:light-dark(#fdecea,#3a1714);--amb:light-dark(#8a5a00,#f5c56b);--amb50:light-dark(#fff5d9,#33280f);
+  --grn:light-dark(#1d7a4c,#7fd6a6);--grn50:light-dark(#e6f5ec,#13301f);
+  --r:14px;--shadow:0 1px 2px rgba(10,52,67,.06),0 6px 20px rgba(10,52,67,.07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--b600)}b,strong{font-weight:600;color:var(--ink)}
+p{margin:0 0 12px}ul,ol{margin:0 0 12px;padding-left:22px}li{margin:4px 0}code{font-size:13.5px;background:var(--b50);border:1px solid var(--b100);border-radius:6px;padding:0 6px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:radial-gradient(900px 380px at 88% -20%,rgba(48,159,194,.55),transparent 62%),linear-gradient(135deg,var(--b900),var(--b800) 55%,var(--b600));color:#fff;padding:44px 20px 92px}
+.hero-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:center}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:13.5px;opacity:.95}
+.brand .dot{width:34px;height:34px;border-radius:10px;background:#fff;color:var(--b700);display:grid;place-items:center;font-weight:800;font-size:15px}
+.hero h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;margin:18px 0 14px;font-weight:800;color:#fff}
+.hero .lead{font-size:17px;opacity:.93;margin:0;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);padding:6px 12px;border-radius:999px;font-size:13px}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:860px){.hero-in{grid-template-columns:minmax(0,1fr)}.hero-art{max-width:480px}}
+</style>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <div class="brand"><span class="dot">C</span> CENNOS · Internal Timesheet</div>
+      <h1>Hướng dẫn Internal Timesheet<br>từ A đến Z</h1>
+      <p class="lead">Từ khai báo master data trên Process, phân công Task, Agent log giờ, QA chấm lỗi, sửa Rework, Confirm, cho tới báo cáo năng suất và tạo Public Timesheet gửi khách. Mỗi bước đều có: ai làm, bấm gì, hệ thống tự làm gì tiếp.</p>
+      <div class="chips">
+        <span class="chip">Môi trường: dev-cennos.vdx.vn · Odoo 19</span>
+        <span class="chip">Cập nhật: 25/12/2026</span>
+        <span class="chip">Dành cho: Agent · QA · Team Leader · Supervisor / PM · Admin</span>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro,Arial,sans-serif">
+        <rect x="8" y="8" width="424" height="284" rx="18" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.25)"/>
+        <rect x="8" y="8" width="424" height="40" rx="18" fill="rgba(255,255,255,.12)"/>
+        <text x="28" y="33" fill="#fff" font-size="13" font-weight="700">INT-XO-2612-000101</text>
+        <g font-size="11" font-weight="600">
+          <rect x="226" y="19" width="56" height="20" rx="10" fill="rgba(255,255,255,.18)"/><text x="238" y="33" fill="#fff">Draft</text>
+          <rect x="288" y="19" width="70" height="20" rx="10" fill="rgba(255,255,255,.18)"/><text x="296" y="33" fill="#fff">Submitted</text>
+          <rect x="364" y="19" width="58" height="20" rx="10" fill="#fff"/><text x="371" y="33" fill="#126580">QA ✓</text>
+        </g>
+        <g fill="#fff" font-size="12">
+          <text x="28" y="76" opacity=".7">Employee</text><text x="130" y="76" font-weight="600">[10629] An Thi Thu Quyen</text>
+          <text x="28" y="100" opacity=".7">Process</text><text x="130" y="100" font-weight="600">XO · Case Managers</text>
+          <text x="28" y="124" opacity=".7">Task ID</text><text x="130" y="124" font-weight="600">XOM-VQS-NS-01</text>
+          <text x="28" y="148" opacity=".7">Hours · Qty</text><text x="130" y="148" font-weight="600">3 h · 25 SKU · Level L2</text>
+        </g>
+        <line x1="28" y1="166" x2="412" y2="166" stroke="rgba(255,255,255,.25)"/>
+        <text x="28" y="190" fill="#fff" font-size="12" font-weight="700">QA &amp; Rework</text>
+        <g font-size="11.5" fill="#fff">
+          <rect x="28" y="200" width="384" height="26" rx="8" fill="rgba(255,255,255,.1)"/>
+          <text x="38" y="217">Wrong form › Not follow naming · Major 3 × 1</text>
+          <rect x="28" y="232" width="384" height="26" rx="8" fill="rgba(255,255,255,.1)"/>
+          <text x="38" y="249">Wrong price › Mismatch supplier · Critical 5 × 1</text>
+        </g>
+        <circle cx="372" cy="104" r="40" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="8"/>
+        <circle cx="372" cy="104" r="40" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="231 251" transform="rotate(-90 372 104)" stroke-linecap="round"/>
+        <text x="372" y="110" fill="#fff" font-size="20" font-weight="800" text-anchor="middle">92</text>
+        <text x="372" y="160" fill="#fff" font-size="10.5" text-anchor="middle" opacity=".8">Quality Score</text>
+        <text x="28" y="282" fill="#fff" font-size="10" opacity=".6">Dữ liệu minh hoạ</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:1180px;margin:-60px auto 0;padding:0 16px 60px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+nav.toc{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 10px;max-height:calc(100vh - 32px);overflow:auto}
+nav.toc .t{font-size:12px;color:var(--ink3);font-weight:700;padding:4px 10px 8px}
+nav.toc a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink2);padding:7px 10px;border-radius:9px;font-size:14px;font-weight:500;line-height:1.35}
+nav.toc a .n{width:22px;height:22px;flex:none;border-radius:7px;background:var(--b50);color:var(--b700);display:grid;place-items:center;font-size:11.5px;font-weight:700}
+nav.toc a:hover{background:var(--b50)}
+nav.toc a.on{background:var(--b700);color:#fff}nav.toc a.on .n{background:rgba(255,255,255,.2);color:#fff}
+main{min-width:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:30px 32px;margin-bottom:22px}
+.sec-h{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.sec-h .num{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--b700),var(--b500));color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.sec-h h2{margin:0;font-size:23px;font-weight:700;line-height:1.25}
+.sec-sub{color:var(--ink3);margin:0 0 20px 56px;font-size:14.5px}
+h3{font-size:17.5px;margin:28px 0 10px;font-weight:700;color:light-dark(var(--b800),#8fd3ea)}
+h4{font-size:15.5px;margin:16px 0 6px;font-weight:600}
+.btn{display:inline-block;background:var(--b700);color:#fff;border-radius:6px;padding:1px 8px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.btn.l{background:var(--card);color:var(--b700);border:1px solid var(--b500)}
+.st{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;background:var(--b100);color:light-dark(var(--b800),#bfe8f5);white-space:nowrap}
+.st.y{background:var(--amb50);color:var(--amb)}.st.r{background:var(--red50);color:var(--red)}.st.g{background:var(--grn50);color:var(--grn)}.st.p{background:var(--pur50);color:light-dark(#5b4a85,#c9b9ec)}.st.k{background:light-dark(#edf1f3,#1d2b31);color:var(--ink2)}
+.path{background:var(--b50);border:1px solid var(--b100);border-radius:6px;padding:1px 8px;font-size:13.5px;color:light-dark(var(--b800),#bfe8f5);font-weight:500}
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:18px 0 8px}
+.flow .s{position:relative;background:var(--b50);border:1px solid var(--b100);border-radius:12px;padding:14px 11px 12px}
+.flow .s .i{width:30px;height:30px;border-radius:9px;background:var(--b700);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;margin-bottom:8px}
+.flow .s b{display:block;font-size:13.8px;line-height:1.3;margin-bottom:4px}
+.flow .s span{font-size:12.5px;color:var(--ink3);line-height:1.4;display:block}
+.flow .s:not(:last-child)::after{content:"";position:absolute;right:-9px;top:26px;width:8px;height:8px;border-top:2px solid var(--b500);border-right:2px solid var(--b500);transform:rotate(45deg)}
+.callout{border-radius:12px;padding:14px 16px 14px 48px;margin:14px 0;position:relative;font-size:14.8px}
+.callout::before{position:absolute;left:14px;top:13px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
+.callout>b:first-child{display:block;margin-bottom:2px}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+.tip{background:var(--grn50);border:1px solid light-dark(#bfe3cc,#24503a)}.tip::before{content:"✓";background:#1d7a4c}
+.warn{background:var(--amb50);border:1px solid light-dark(#f1dc9f,#5a4719)}.warn::before{content:"!";background:#b07800}
+.stop{background:var(--red50);border:1px solid light-dark(#f5c2bd,#5c2620)}.stop::before{content:"✕";background:#b42318}
+.info{background:var(--b50);border:1px solid var(--b100)}.info::before{content:"i";background:var(--b600)}
+.prop{background:var(--pur50);border:1px solid light-dark(#d9cfee,#3c3254)}.prop::before{content:"?";background:var(--pur)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 14px}
+.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 54px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}
+.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:8px;background:var(--b100);color:light-dark(var(--b800),#bfe8f5);font-weight:700;display:grid;place-items:center;font-size:13px}
+.steps .res{display:block;margin-top:6px;font-size:14px;color:light-dark(var(--b700),#a9e0f1);background:var(--b50);border-radius:8px;padding:6px 10px}
+.steps .res::before{content:"→ Kết quả: ";font-weight:600}
+.tbl{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.3px;min-width:560px}
+th{background:var(--b800);color:#fff;text-align:left;font-weight:600;padding:10px 12px;font-size:13.5px}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:var(--alt)}
+td.hl{background:var(--b50)!important;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.card h4{margin-top:0}
+.card .tag{font-size:12px;font-weight:700;color:var(--b600)}
+.card.hl{border-color:var(--b500);background:linear-gradient(180deg,var(--b50),var(--card))}
+.card ul:last-child,.card p:last-child{margin-bottom:0}
+.lane{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px}
+.lane .ar{color:var(--b500);font-weight:700}
+.note{font-size:13px;color:var(--ink3);margin:2px 0 14px}
+.formula{background:var(--b900);color:#fff;border-radius:12px;padding:16px 18px;font-size:15px;margin:12px 0}
+.formula div{margin:4px 0}.formula b{color:#9fe1f5;font-weight:700}
+.tree{background:var(--b50);border:1px solid var(--b100);border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.9;margin:10px 0}
+.tree div{padding-left:calc(var(--d,0)*22px)}
+.tree div::before{content:"└ ";color:var(--b500)}.tree div.root::before{content:""}
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--b600);font-weight:700;font-size:18px;line-height:1}
+details[open] summary::after{content:"–"}
+details>div{padding:0 16px 14px;color:var(--ink2)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.tabs button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink2);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.tabs button.on{background:var(--b700);border-color:var(--b700);color:#fff}
+.tabs button:focus-visible,.calc input:focus-visible,.calc select:focus-visible{outline:3px solid var(--b500);outline-offset:2px}
+.tabp{display:none}.tabp.on{display:block}
+.mini{font-size:12px;color:var(--ink3)}
+@media (max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  nav.toc{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px}
+  nav.toc .t{width:100%}
+  .flow{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .flow .s:nth-child(4)::after{display:none}
+}
+@media (max-width:640px){
+  section{padding:22px 18px}.sec-sub{margin-left:0}
+  .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow .s::after{display:none}
+  nav.toc a{font-size:13px;padding:6px 8px}
+}
+@media print{nav.toc,.totop{display:none}.wrap{display:block;margin-top:0}.hero{padding-bottom:30px}section{box-shadow:none;break-inside:avoid}}
+</style>
+
+<div class="wrap">
+<nav class="toc" id="toc" aria-label="Mục lục">
+  <div class="t">Mục lục</div>
+  <a href="#tong-quan"><span class="n">1</span>Bức tranh tổng thể</a>
+  <a href="#vai-tro"><span class="n">2</span>Ai làm gì</a>
+  <a href="#menu"><span class="n">3</span>Danh sách chức năng</a>
+  <a href="#master"><span class="n">4</span>Master data &amp; Process</a>
+  <a href="#level"><span class="n">5</span>Thâm niên &amp; Level</a>
+  <a href="#phan-cong"><span class="n">6</span>Phân công Task</a>
+  <a href="#log"><span class="n">7</span>Log &amp; Submit</a>
+  <a href="#qa"><span class="n">8</span>QA chấm lỗi</a>
+  <a href="#rework"><span class="n">9</span>Rework</a>
+  <a href="#confirm"><span class="n">10</span>Confirm</a>
+  <a href="#bao-cao"><span class="n">11</span>Báo cáo</a>
+  <a href="#public"><span class="n">12</span>Internal → Public</a>
+  <a href="#field-rules"><span class="n">13</span>Public Field Rules</a>
+  <a href="#trang-thai"><span class="n">14</span>Bảng trạng thái</a>
+  <a href="#hoi-dap"><span class="n">15</span>Hỏi đáp nhanh</a>
+  <a href="#pending"><span class="n">16</span>Điểm còn chờ chốt</a>
+</nav>
+
+<main>
+
+<!-- 1 -->
+<section id="tong-quan">
+  <div class="sec-h"><div class="num">1</div><h2>Bức tranh tổng thể</h2></div>
+  <p class="sec-sub">Một dòng công việc đi qua 7 chặng. Nắm 7 chặng này là nắm cả phân hệ.</p>
+  <div class="flow">
+    <div class="s"><div class="i">1</div><b>Master data</b><span>Khai Process, Level Set, Errors, Goal</span></div>
+    <div class="s"><div class="i">2</div><b>Phân công Task</b><span>Employees, Flex Employees</span></div>
+    <div class="s"><div class="i">3</div><b>Log &amp; Submit</b><span>Agent ghi giờ, số lượng</span></div>
+    <div class="s"><div class="i">4</div><b>QA chấm</b><span>Ghi lỗi, Pass hoặc Rework</span></div>
+    <div class="s"><div class="i">5</div><b>Rework</b><span>Sửa theo vòng R1, R2…</span></div>
+    <div class="s"><div class="i">6</div><b>Confirm</b><span>Chốt và khoá dữ liệu</span></div>
+    <div class="s"><div class="i">7</div><b>Báo cáo &amp; Public</b><span>Năng suất, chất lượng, gửi khách</span></div>
+  </div>
+
+  <h3>Cấu trúc tổ chức: Process là trung tâm</h3>
+  <div class="grid2">
+    <div class="tree">
+      <div class="root"><b>Cluster</b> (Xometry · Wayfair · CE)</div>
+      <div style="--d:1"><b>Group</b></div>
+      <div style="--d:2"><b>Project</b></div>
+      <div style="--d:3"><b>Process</b></div>
+      <div style="--d:4">Nhân sự CORE · Level Set</div>
+      <div style="--d:4">Errors · Goal Speed · Goal Quality</div>
+    </div>
+    <div>
+      <p>Mọi cấu hình đánh giá (Level, lỗi, chỉ tiêu tốc độ, chỉ tiêu chất lượng) đều khai trên <b>Process</b>. Agent log ở Process nào thì hệ thống lấy bộ cấu hình của Process đó để chấm.</p>
+      <p>Ba cụm Xometry, Wayfair, CE có trường nghiệp vụ riêng nhưng dùng <b>chung một luồng</b> Internal Timesheet, QA và Rework. Khác biệt nằm ở cấu hình Process, không viết logic riêng theo cụm.</p>
+    </div>
+  </div>
+
+  <div class="callout info"><b>Bốn khái niệm dễ nhầm</b>
+    <ul>
+      <li><b>Một dòng Internal Timesheet</b> = 1 Employee × 1 Date Report × 1 Task. Cùng người, cùng ngày, cùng Task vẫn có thể có nhiều dòng (log nhiều lần, OT, Rework).</li>
+      <li><b>Internal và Public</b> dùng chung bảng <code>account.analytic.line</code>. Internal là giờ thực tế từng người; Public là số liệu báo khách, được tạo từ Internal đã Confirm.</li>
+      <li><b>Task ID và Task Definition</b>: Task ID là công việc thực tế (WF001, WF002). Task Definition là loại công việc chuẩn (Image Processing) để khai Goal và lỗi một lần dùng cho nhiều Task.</li>
+      <li><b>CORE và FLEX</b>: CORE là người được phân công chính thức vào Process. FLEX là người được Process khác mượn sang, log giờ tại Process nhận.</li>
+    </ul>
+  </div>
+  <div class="callout warn"><b>Vì sao phân hệ này khó</b><p>Dữ liệu phụ thuộc dây chuyền: <b>Assignment → Tenure → Level → Internal Timesheet → QA → Rework → Báo cáo → Public Timesheet</b>. Sai một mắt xích phía trước sẽ kéo sai toàn bộ số liệu phía sau, kể cả báo cáo gửi khách.</p></div>
+</section>
+
+<!-- 2 -->
+<section id="vai-tro">
+  <div class="sec-h"><div class="num">2</div><h2>Ai làm gì</h2></div>
+  <p class="sec-sub">Mỗi người chỉ cần quan tâm phần việc của mình.</p>
+  <div class="tbl"><table>
+    <tr><th style="width:20%">Vai trò</th><th>Việc chính trên hệ thống</th><th style="width:22%">Phạm vi dữ liệu</th></tr>
+    <tr><td><b>Agent</b></td><td>Log giờ, Submit, sửa dòng bị trả về, làm dòng Rework được giao.</td><td>Dòng của chính mình</td></tr>
+    <tr><td><b>QA</b></td><td>Kiểm giờ và số lượng, chấm lỗi, Pass / Rework Required / Return to Agent, import lỗi hàng loạt, Confirm.</td><td>Project / Process được cấp</td></tr>
+    <tr><td><b>Team Leader / RH</b></td><td>Phân công Task (Employees, Flex Employees), nhập hộ, Return to Agent sau QA, Confirm, Reset Flex Level, tạo Public Timesheet.</td><td>Project / Process được cấp</td></tr>
+    <tr><td><b>Supervisor</b></td><td>Quản lý vận hành, sửa master data theo quyền, Reset Flex Level.</td><td>Group</td></tr>
+    <tr><td><b>PM</b></td><td>Quản lý tổng thể, phân công Task.</td><td>Cluster</td></tr>
+    <tr><td><b>Admin</b></td><td>Quản trị hệ thống, cấu hình.</td><td>Toàn bộ</td></tr>
+  </table></div>
+  <div class="callout info"><b>Quyền chia hai lớp</b><p><b>Functional Permission</b> quyết định được dùng menu, nút nào. <b>Data Permission</b> quyết định được xem dữ liệu của tổ chức nào. Được phân công vào Task không tự động cho quyền xem dữ liệu (Permission V10).</p></div>
+</section>
+
+<!-- 3 -->
+<section id="menu">
+  <div class="sec-h"><div class="num">3</div><h2>Danh sách chức năng Internal Timesheet</h2></div>
+  <p class="sec-sub">Anh quét trực tiếp trên dev (dev-cennos.vdx.vn) ngày 25/12/2026: menu, nút, bộ lọc và wizard. Tên dưới đây là tên đúng trên hệ thống.</p>
+
+  <h3>A. Menu Timesheets › Internal Timesheets</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:4%">#</th><th style="width:26%">Menu</th><th>Dùng để làm gì</th><th style="width:15%">Ai dùng</th><th style="width:22%">Hệ thống lọc sẵn</th></tr>
+    <tr><td>1</td><td><span class="path">My Internal Timesheets</span></td><td>Agent log dòng mới, sửa dòng Draft, Submit. Tạo mới mặc định Date Report = hôm nay.</td><td>Agent</td><td>Dòng do chính mình tạo</td></tr>
+    <tr><td>2</td><td><span class="path">All Internal Timesheets</span></td><td>Xem toàn bộ dòng trong phạm vi quyền; Submit / Confirm hàng loạt; <b>Create Public Timesheet</b>. Không tạo dòng mới ở đây.</td><td>TL, QA, Supervisor, PM</td><td>Mọi dòng Internal</td></tr>
+    <tr><td>3</td><td><span class="path">My Rework To Do</span></td><td>Dòng sửa đang giao cho mình, nhập giờ sửa rồi Submit.</td><td>Agent được giao sửa</td><td>Is Rework, Draft, của mình</td></tr>
+    <tr><td>4</td><td><span class="path">To QA</span></td><td>Hàng chờ QA chấm.</td><td>QA</td><td>Submitted và sẵn sàng chấm</td></tr>
+    <tr><td>5</td><td><span class="path">To Confirm</span></td><td>Dòng QA đã chấm, chờ chốt.</td><td>QA, TL</td><td>QA Checked</td></tr>
+    <tr><td>6</td><td><span class="path">Import QA Errors</span></td><td>Wizard import lỗi QA hàng loạt bằng Excel (mục <a href="#qa">8</a>).</td><td>QA</td><td>—</td></tr>
+    <tr><td>7</td><td><span class="path">My Productivity &amp; Quality</span></td><td>Năng suất, chất lượng của chính mình.</td><td>Agent</td><td>Của mình</td></tr>
+    <tr><td>8</td><td><span class="path">Agent Work History</span></td><td>Lịch sử làm việc CORE / FLEX theo Process.</td><td>TL trở lên</td><td>—</td></tr>
+    <tr><td>9</td><td><span class="path">Agent Level (Month)</span> · <span class="path">Agent Level (Week)</span></td><td>Khai Level Set theo tháng / tuần (mục <a href="#level">5</a>).</td><td>Admin</td><td>—</td></tr>
+    <tr><td>10</td><td><span class="path">Flex Tenure</span></td><td>Theo dõi thâm niên FLEX, bấm Reset Level.</td><td>TL, Supervisor</td><td>—</td></tr>
+    <tr><td>11</td><td><span class="path">Flex Reset Triggers</span></td><td>Danh mục lý do Reset Level FLEX.</td><td>Admin</td><td>—</td></tr>
+    <tr><td>12</td><td><span class="path">Task Definitions</span></td><td>Loại công việc chuẩn để khai Goal, Errors một lần.</td><td>Admin</td><td>—</td></tr>
+  </table></div>
+
+  <h3>B. Menu liên quan khác</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:36%">Menu</th><th>Dùng để làm gì</th></tr>
+    <tr><td><span class="path">Timesheets › Reporting › Internal Productivity &amp; Quality</span></td><td>Báo cáo năng suất, chất lượng toàn bộ (mục <a href="#bao-cao">11</a>).</td></tr>
+    <tr><td><span class="path">Timesheets › Public Timesheet</span></td><td>Xem, kiểm tra, Publish dòng Public; lọc <b>From Internal</b>, nhóm theo <b>Public Timesheet Batch</b>.</td></tr>
+    <tr><td><span class="path">Timesheets › Public Field Rules</span></td><td>Quy tắc lấy giá trị từng trường khi gộp Internal → Public (mục <a href="#field-rules">13</a>).</td></tr>
+    <tr><td><span class="path">Timesheets › OT Categories</span> · <span class="path">Flex Reasons</span></td><td>Danh mục loại OT, lý do Flex.</td></tr>
+    <tr><td><span class="path">Headcount Change › Configuration › Processes</span></td><td>Cấu hình Process: Levels, Errors, Goal Speed, Goal Quality, <b>Public by Process</b>, Use Project Tracker.</td></tr>
+    <tr><td><span class="path">Employees › hồ sơ</span></td><td>Current Project Assignments, <b>Public Agent Name</b>.</td></tr>
+  </table></div>
+
+  <h3>C. Nút trên form một dòng Internal</h3>
+  <p>Nút chỉ hiện khi dòng đúng trạng thái. Không thấy nút nghĩa là dòng chưa tới bước đó.</p>
+  <div class="tbl"><table>
+    <tr><th style="width:20%">Nút</th><th style="width:34%">Hiện khi</th><th>Làm gì</th></tr>
+    <tr><td><span class="btn">Submit</span></td><td>State = Draft</td><td>Gửi QA. Chỉ Submit được dòng của chính mình.</td></tr>
+    <tr><td><span class="btn">Pass</span></td><td>Submitted và dòng sẵn sàng chấm</td><td>QA chấm đạt → QA Checked.</td></tr>
+    <tr><td><span class="btn l">Rework Required</span></td><td>Submitted và dòng sẵn sàng chấm</td><td>QA trả sửa → QA Checked, sinh dòng sửa Round + 1.</td></tr>
+    <tr><td><span class="btn l">Add Rework Line</span></td><td>Draft và là dòng sửa (Is Rework)</td><td>Thêm dòng sửa cho ngày khác, cùng Round.</td></tr>
+    <tr><td><span class="btn">Confirm</span></td><td>QA Checked</td><td>Chốt, khoá dòng.</td></tr>
+    <tr><td><span class="btn l">Return to Agent</span></td><td>Submitted hoặc QA Checked, chưa sinh dòng sửa</td><td>Trả về Draft, xoá kết quả QA, bắt buộc ghi lý do.</td></tr>
+    <tr><td><span class="btn l">Cancel</span></td><td>Draft, Submitted hoặc QA Checked, chưa sinh dòng sửa</td><td>Huỷ dòng, không tính vào đâu.</td></tr>
+  </table></div>
+  <p class="note">"Sẵn sàng chấm": với vòng Rework kéo dài nhiều ngày, chỉ dòng ngày cuối của vòng mới hiện nút chấm.</p>
+
+  <h3>D. Nút khi tick nhiều dòng trên danh sách</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:28%">Nút</th><th>Làm gì</th></tr>
+    <tr><td><span class="btn">Submit</span></td><td>Gửi QA hàng loạt (dòng Draft).</td></tr>
+    <tr><td><span class="btn">Confirm</span></td><td>Chốt hàng loạt (dòng QA Checked).</td></tr>
+    <tr><td><span class="btn l">Create Public Timesheet</span></td><td>Tạo Public từ các dòng Confirmed (mục <a href="#public">12</a>).</td></tr>
+    <tr><td><span class="btn l">Actions</span> › Import QA Errors</td><td>Mở wizard import lỗi với các dòng đã chọn.</td></tr>
+  </table></div>
+
+  <h3>E. Bộ lọc có sẵn</h3>
+  <div class="grid2">
+    <div class="card"><div class="tag">Filter</div>
+      <ul>
+        <li>Trạng thái: Draft, Submitted, QA Checked, Confirmed, Cancelled, Archived.</li>
+        <li>Cụm: Wayfair Cluster, CE Cluster, Xometry Cluster.</li>
+        <li>QA / Rework: My Timesheets, Returned, Flex, Is Rework, Rework Round ≥ 2, Rework Required.</li>
+        <li>Public: <b>Not in Public</b> (chưa tạo Public), <b>Blocking Public</b> (dòng chưa Confirmed đang chặn nhóm).</li>
+        <li>Thời gian: Today, Date Report.</li>
+      </ul></div>
+    <div class="card"><div class="tag">Group By</div>
+      <ul>
+        <li>Cluster, Group, Project, Process.</li>
+        <li>Statement Of Work, Journey, Sub Journey.</li>
+        <li>Internal Timesheet Batch, State, Date Report, Month.</li>
+      </ul></div>
+  </div>
+
+  <h3>F. Wizard Import QA Errors</h3>
+  <div class="lane"><span class="btn l">Download Template</span><span class="ar">→</span><span>điền Excel</span><span class="ar">→</span><span>upload</span><span class="ar">→</span><span class="btn">Check File</span><span class="ar">→</span><span>xem kết quả</span><span class="ar">→</span><span class="btn">Apply</span></div>
+  <p class="note">Bấm Apply thì lỗi của mọi dòng có trong file bị <b>thay thế</b>. Hàng Not Found hoặc Conflict được bỏ qua, dòng đó giữ nguyên. <b>Upload Another File</b> để làm lại.</p>
+</section>
+
+
+<!-- 4 -->
+<section id="master">
+  <div class="sec-h"><div class="num">4</div><h2>Chặng 1 · Master data &amp; cấu hình Process</h2></div>
+  <p class="sec-sub">Khai đủ trước khi cho Agent log. Thiếu master data thì hệ thống không xác định được Level, Goal hay danh sách lỗi.</p>
+
+  <h3>Thứ tự khai báo</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:5%">#</th><th style="width:24%">Master data</th><th>Cần khai</th><th style="width:28%">Để làm gì</th></tr>
+    <tr><td>1</td><td><b>Employee</b></td><td>Mã NV, tên, tài khoản, Public Agent Name (nếu Public theo Agent)</td><td>Xác định ai log</td></tr>
+    <tr><td>2</td><td><b>Current Project Assignments</b></td><td>Cluster, Group, Project, Process, Agent Type, Calendar, Shift, Effective From / To</td><td>Xác định CORE và thâm niên</td></tr>
+    <tr><td>3</td><td><b>Working Calendar &amp; Shift</b></td><td>Lịch, ca, số giờ / ngày</td><td>Standard Hours, quy đổi giờ FLEX</td></tr>
+    <tr><td>4</td><td><b>Category, Sub-category, Task Type, Platform</b></td><td>Danh mục phân loại</td><td>Làm Scope tra lỗi và Goal</td></tr>
+    <tr><td>5</td><td><b>Task Definition</b></td><td>Task Definition, Sub-task Definition</td><td>Chuẩn hoá loại công việc</td></tr>
+    <tr><td>6</td><td><b>Productivity Unit</b></td><td>Đơn vị, Calculation Type</td><td>Cách tính năng suất</td></tr>
+    <tr><td>7</td><td><b>Agent Level Set</b></td><td>Month / Week, Level, mốc thâm niên, Level Group, gán Process</td><td>Xác định Level</td></tr>
+    <tr><td>8</td><td><b>Errors</b></td><td>Scope, Error Category / Type / Sub Type, Severity, Score</td><td>Danh mục lỗi cho QA</td></tr>
+    <tr><td>9</td><td><b>Goal Speed</b></td><td>Scope, Level, Productivity Unit, Goal</td><td>Chỉ tiêu năng suất</td></tr>
+    <tr><td>10</td><td><b>Goal Quality</b></td><td>Scope, Level, Error Rate max, Perfection Rate min, Quality Score min</td><td>Chỉ tiêu chất lượng</td></tr>
+    <tr><td>11</td><td><b>Flex Reason, Flex Reset Trigger, OT Category</b></td><td>Danh mục lý do</td><td>FLEX, reset FLEX, phân loại OT</td></tr>
+  </table></div>
+
+  <h3>Các cờ cấu hình trên Process</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:30%">Trường</th><th>Ý nghĩa</th></tr>
+    <tr><td><b>Use Project Tracker</b> / Manage Tasks by Process</td><td><b>Bật</b>: Task gắn cấp Process, chỉ Process này thấy. <b>Tắt</b>: Task gắn cấp Project (Process để trống), dùng chung cho các Process tắt cờ cùng Project. Chi tiết ở mục 6.</td></tr>
+    <tr><td><b>Enable Task Definition</b></td><td>Bật thì hiện trường Task Definition / Sub-task Definition, dùng làm Scope tra lỗi và Goal.</td></tr>
+    <tr><td><b>Level Set</b> (tab Levels, chỉ đọc)</td><td>Tự hiện bộ Level đã gán cho Process, kèm danh sách CORE và FLEX đang ở Level nào.</td></tr>
+    <tr><td><b>Tenure Calculation Scope</b></td><td>By Process / By Project, mặc định By Process. <span class="st p">Đề xuất V4</span></td></tr>
+    <tr><td><b>Public by Process</b></td><td>Bật: Public tổng hợp theo Process (Wayfair, CE). Tắt: Public theo từng Agent (Xometry).</td></tr>
+    <tr><td><b>HC Method</b></td><td>Cách tính Standard Hours: Follow Process HC Actual hoặc Allocate By Calendar.</td></tr>
+  </table></div>
+
+  <h3>Scope: 6 loại, dùng chung cho Errors, Goal Speed, Goal Quality</h3>
+  <p>Mỗi tab (Errors, Goal Speed, Goal Quality) có Scope riêng, chọn một hoặc nhiều trong 6 loại. Chọn loại nào thì bảng hiện thêm cột loại đó.</p>
+  <div class="grid3">
+    <div class="card"><div class="tag">Theo phân loại</div><ul><li>Category</li><li>Sub-category <span class="mini">(phải thuộc Category)</span></li><li>Task Type</li><li>Platform</li></ul></div>
+    <div class="card"><div class="tag">Theo loại công việc</div><ul><li>Task → Task Definition</li><li>Sub-task → Sub-task Definition <span class="mini">(phải thuộc Task Definition)</span></li></ul></div>
+    <div class="card hl"><div class="tag">Quy tắc khớp</div><ul><li>Ô Scope để trống = áp cho mọi giá trị.</li><li>Goal: lấy dòng <b>cụ thể nhất</b>.</li><li>Errors: hiện <b>mọi</b> lỗi khớp.</li></ul></div>
+  </div>
+  <div class="callout stop"><b>Không dùng Task ID làm Scope</b><p>Scope Task / Sub-task lấy theo <b>Task Definition</b>, không lấy Task ID của Project Tracker. Nếu khai theo Task ID, mỗi Task mới phát sinh lại phải khai lại toàn bộ lỗi và Goal.</p></div>
+
+  <h3>Ví dụ: Process dùng Scope = Category</h3>
+  <div class="tabs" role="tablist" data-g="md">
+    <button class="on" data-t="md1">Errors</button><button data-t="md2">Goal Speed</button><button data-t="md3">Goal Quality</button><button data-t="md4">Level Set</button>
+  </div>
+  <div class="tabp on" id="md1"><div class="tbl"><table>
+    <tr><th>Category</th><th>Error Type</th><th>Severity</th><th>Score (điểm trừ)</th></tr>
+    <tr><td>New Build</td><td>Missing Information</td><td><span class="st y">Major</span></td><td>5</td></tr>
+    <tr><td>New Build</td><td>Incorrect Information</td><td><span class="st r">Critical</span></td><td>10</td></tr>
+    <tr><td>Update</td><td>Incorrect Price</td><td><span class="st y">Major</span></td><td>3</td></tr>
+  </table></div><p class="note">Severity gồm Critical, Major, Minor, No-score. Lỗi No-score vẫn ghi nhận nhưng không trừ điểm. Score được lưu cố định lúc QA chấm: sửa Score trên Process sau đó không làm đổi điểm cũ.</p></div>
+  <div class="tabp" id="md2"><div class="tbl"><table>
+    <tr><th>Category</th><th>Agent Level</th><th>Productivity Unit</th><th>Goal Speed</th></tr>
+    <tr><td>New Build</td><td>L1</td><td>SKU/hour</td><td>10</td></tr>
+    <tr><td>New Build</td><td>L2</td><td>SKU/hour</td><td>15</td></tr>
+    <tr><td>New Build</td><td>L3</td><td>SKU/hour</td><td>20</td></tr>
+  </table></div><p class="note">Agent L2 làm Task Category New Build, đơn vị SKU/hour → Goal Speed = 15 SKU/giờ. Calculation Type: <b>Unit per Time</b> (20 ảnh/giờ, càng lớn càng nhanh) hoặc <b>Time per Unit</b> (5 phút/ticket, càng nhỏ càng nhanh).</p></div>
+  <div class="tabp" id="md3"><div class="tbl"><table>
+    <tr><th>Category</th><th>Agent Level</th><th>Error Rate (max)</th><th>Perfection Rate (min)</th><th>Quality Score (min)</th></tr>
+    <tr><td>New Build</td><td>L1</td><td>5%</td><td>95%</td><td>90</td></tr>
+    <tr><td>New Build</td><td>L2</td><td>3%</td><td>97%</td><td>95</td></tr>
+    <tr><td>New Build</td><td>L3</td><td>1%</td><td>99%</td><td>98</td></tr>
+  </table></div><p class="note">Quality Score (min) không bắt buộc khai. Mỗi dòng Goal có Effective From / To và Validity.</p></div>
+  <div class="tabp" id="md4"><div class="grid2">
+    <div><h4>Theo tháng (Month)</h4><div class="tbl"><table style="min-width:0">
+      <tr><th>Level</th><th>Từ tháng</th><th>Đến tháng</th></tr>
+      <tr><td>L1</td><td>0</td><td>2</td></tr><tr><td>L2</td><td>2</td><td>6</td></tr><tr><td>L3</td><td>6</td><td>12</td></tr><tr><td>L4</td><td>12</td><td>Không giới hạn</td></tr>
+    </table></div></div>
+    <div><h4>Theo tuần (Week)</h4><div class="tbl"><table style="min-width:0">
+      <tr><th>Level</th><th>Tuần</th><th>Level Group</th></tr>
+      <tr><td>L1</td><td>1</td><td>New</td></tr><tr><td>L2</td><td>2</td><td>New</td></tr><tr><td>L3</td><td>3–4</td><td>New</td></tr><tr><td>L4</td><td>5–8</td><td>Semi New</td></tr><tr><td>L5</td><td>9 trở đi</td><td>Experienced</td></tr>
+    </table></div></div>
+  </div><p class="note">Số mốc chỉ minh hoạ; thực tế nhập theo bộ Level CENNOS cung cấp. Một Level Set dùng cho nhiều Process, nhưng mỗi Process chỉ thuộc một Level Set. Process chưa có Level Set thì không xác định Level và không so Goal theo Level.</p></div>
+
+  <div class="callout tip"><b>Khai hàng loạt bằng import</b><p>Errors, Goal Speed, Goal Quality khai trực tiếp trên tab của Process hoặc import. Giá trị Category, Task Type… phải gõ <b>đúng tên đã có</b>, hệ thống không tự tạo mới. CENNOS cung cấp danh mục lỗi và chỉ tiêu; VDX chuẩn bị template và hướng dẫn import.</p></div>
+</section>
+
+<!-- 5 -->
+<section id="level">
+  <div class="sec-h"><div class="num">5</div><h2>Chặng 1b · Thâm niên &amp; Level (CORE / FLEX)</h2></div>
+  <p class="sec-sub">Level không phải giá trị cố định của nhân viên. Nó phụ thuộc Process, thâm niên và <b>ngày làm việc</b>.</p>
+
+  <div class="grid2">
+    <div class="card hl"><div class="tag">CORE</div><h4>Tính từ ngày được phân công</h4>
+      <p>Lấy từ <b>Current Project Assignments</b> trên hồ sơ Employee, theo Level Set của Process.</p>
+      <div class="formula">
+        <div><b>Tenure Days</b> = Ngày tra cứu − Ngày gốc</div>
+        <div><b>Tháng</b> = Tenure Days ÷ 30,4375</div>
+        <div><b>Tuần</b> = ⌊Tenure Days ÷ 7⌋ + 1</div>
+      </div>
+      <p class="mini">Không làm tròn thâm niên trước khi tra Level.</p></div>
+    <div class="card"><div class="tag">FLEX</div><h4>Tính từ giờ FLEX đã Confirm</h4>
+      <p>Cộng giờ của các dòng Is Flex đã <b>Confirmed</b> tại Process nhận, quy ra ngày công rồi ra tuần / tháng.</p>
+      <div class="formula">
+        <div><b>Working Days</b> = Flex Hours ÷ giờ/ngày của lịch</div>
+        <div><b>Tuần</b> = ⌊Working Days ÷ 6⌋ + 1</div>
+        <div><b>Tháng</b> = Working Days ÷ ngày công/tháng</div>
+      </div>
+      <p class="mini">Ngày công/tháng = ngày công/tuần × 30,4375 ÷ 7: lịch 5 ngày = 21,74 · 5,5 ngày = 23,92 · 6 ngày = 26,09.</p></div>
+  </div>
+
+  <h3>Ngày gốc của CORE: hiện trạng và đề xuất V4</h3>
+  <div class="grid2">
+    <div class="card"><div class="tag">Hiện tại theo FS</div><p>Ngày gốc = <b>Effective From sớm nhất</b> của cùng Employee + cùng Process (quay lại Process cũ vẫn cộng dồn).</p></div>
+    <div class="card"><div class="tag">Core Tenure V4 · đề xuất</div><p>Tách hai ngày: <b>Effective From</b> (Assignment bắt đầu hiệu lực) và <b>Counted From</b> (ngày bắt đầu được công nhận thâm niên). Cho phép đổi lịch, reset, chuyển Process mà không làm sai lịch sử.</p></div>
+  </div>
+  <div class="callout prop"><b>V4 chưa được xác minh trên bản build</b><p>Counted From, Override Tenure Start Date, Tenure Calculation Scope là phương án thay đổi. Trước khi hướng dẫn khách, cần kiểm tra dev đã có các trường này chưa.</p></div>
+
+  <div class="tabs" role="tablist" data-g="th">
+    <button class="on" data-t="th1">TH1 · Đổi lịch</button><button data-t="th2">TH2 · Reset do đổi quy trình</button><button data-t="th3">TH3 · Chuyển Process</button>
+  </div>
+  <div class="tabp on" id="th1"><div class="tbl"><table>
+    <tr><th>Process</th><th>Effective From</th><th>Effective To</th><th>Counted From</th></tr>
+    <tr><td>A</td><td>01/01</td><td>30/06</td><td>01/01</td></tr><tr><td>A</td><td>01/07</td><td>—</td><td class="hl">01/01</td></tr>
+  </table></div><p>Agent chỉ đổi lịch làm việc, kinh nghiệm không đổi. <b>Không reset Level.</b></p></div>
+  <div class="tabp" id="th2"><div class="tbl"><table>
+    <tr><th>Process</th><th>Effective From</th><th>Override</th><th>Counted From</th></tr>
+    <tr><td>A</td><td>01/01</td><td>False</td><td>01/01</td></tr><tr><td>A</td><td>01/07</td><td>True</td><td class="hl">01/07</td></tr><tr><td>A</td><td>01/10</td><td>False</td><td class="hl">01/07</td></tr>
+  </table></div><p>01/07 quy trình đổi, Agent học lại nên tính lại từ 01/07. Đến 01/10 đổi lịch thì phải kế thừa 01/07, <b>không quay về 01/01</b>.</p></div>
+  <div class="tabp" id="th3"><div class="tbl"><table>
+    <tr><th>Project</th><th>Process</th><th>Effective From</th></tr>
+    <tr><td>Project A</td><td>Process 01</td><td>01/01</td></tr><tr><td>Project A</td><td>Process 02</td><td>01/05</td></tr><tr><td>Project A</td><td>Process 03</td><td>01/09</td></tr>
+  </table></div><p>Khi sang Process 03: By Process → Counted From = <b>01/09</b>; By Project → Counted From = <b>01/01</b>. Kế thừa thâm niên không có nghĩa kế thừa Level, vì Level tra theo Level Set của Process 03.</p></div>
+
+  <h3>Level at Date Report: chốt cứng khi Submit</h3>
+  <p>Khi Submit, hệ thống <b>không</b> lấy Level hiện tại mà tính Level tại <b>Date Report</b> của dòng, rồi lưu cố định (snapshot).</p>
+  <div class="tbl"><table>
+    <tr><th>Thông tin</th><th>Giá trị</th></tr>
+    <tr><td>Ngày Submit</td><td>01/09/2026</td></tr><tr><td>Current Level hôm nay</td><td>L3</td></tr>
+    <tr><td>Date Report (nhập bù)</td><td>01/06/2026</td></tr><tr><td>Level at Date Report</td><td class="hl">L2 → dùng L2 để so Goal</td></tr>
+  </table></div>
+  <p>Sau này Agent lên Level, chuyển Process, reset hay Level Set bị sửa đều <b>không</b> làm đổi Level của dòng đã Submit.</p>
+  <div class="tbl"><table>
+    <tr><th>Khái niệm</th><th>Ý nghĩa</th><th>Tính chất</th></tr>
+    <tr><td>Level Set</td><td>Bộ quy tắc xác định Level</td><td>Master data</td></tr>
+    <tr><td>Tenure</td><td>Thâm niên được công nhận</td><td>Biến thiên</td></tr>
+    <tr><td>Current Level</td><td>Level hôm nay tại Process</td><td>Tự tính</td></tr>
+    <tr><td>Level at End Date</td><td>Level khi Assignment kết thúc</td><td>Snapshot lịch sử</td></tr>
+    <tr><td>Level at Date Report</td><td>Level tại ngày làm việc</td><td>Snapshot trên dòng</td></tr>
+  </table></div>
+
+  <h3>FLEX Tenure và Reset Level</h3>
+  <p>FLEX Tenure lưu theo <b>Employee × Process nhận × kỳ</b>. Kỳ đầu tự sinh khi dòng Is Flex đầu tiên được Confirm.</p>
+  <ol class="steps">
+    <li>Agent đi FLEX, các dòng Is Flex được Confirm.
+      <span class="res">Flex Tenure <span class="st g">Active</span> cộng Flex Hours, tính Working Days, Tenure, Current Level.</span></li>
+    <li>Khi cần (Process đổi quy trình, đào tạo lại…), Leader / Supervisor mở dòng Flex Tenure Active, bấm <span class="btn">Reset Level</span>, bắt buộc chọn <b>Flex Reset Trigger</b>.
+      <span class="res">Kỳ cũ thành <span class="st k">Closed</span>, ghi End Date, Reset Trigger, người bấm. Dòng FLEX Confirmed sau đó mở kỳ mới, tích luỹ lại từ 0.</span></li>
+  </ol>
+  <div class="callout warn"><b>Ba điều hay hiểu nhầm</b>
+    <ul>
+      <li>Hệ thống <b>không tự reset</b> vì lâu không FLEX. Chỉ reset khi có người bấm.</li>
+      <li>Dòng thuộc kỳ nào tính theo <b>Date Report</b>, không theo ngày Confirm.</li>
+      <li>Khi Agent được chuyển thành CORE của Process nhận, giờ FLEX cũ <b>không</b> cộng vào thâm niên CORE.</li>
+    </ul></div>
+
+  <h3>Thử tính FLEX Tenure</h3>
+  <div class="calc card" id="flexCalc">
+    <div class="cgrid">
+      <label>Flex Hours đã Confirm<input id="fxHours" type="number" min="0" step="0.5" value="300" inputmode="decimal"></label>
+      <label>Giờ / ngày của lịch<input id="fxHpd" type="number" min="1" step="0.5" value="8" inputmode="decimal"></label>
+      <label>Ngày công / tuần của lịch<select id="fxDpw"><option value="5">5 ngày</option><option value="5.5" selected>5,5 ngày</option><option value="6">6 ngày</option></select></label>
+      <label>Process nhận tính theo<select id="fxUnit"><option value="month" selected>Tháng (Month)</option><option value="week">Tuần (Week)</option></select></label>
+    </div>
+    <div class="cout" id="fxOut"></div>
+  </div>
+</section>
+
+<style>
+.calc{margin:10px 0 6px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.calc label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.calc input,.calc select{font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.cout{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--b50);border:1px solid var(--b100);border-radius:12px;padding:10px 14px}
+.kpi span{display:block;font-size:12.5px;color:var(--ink3)}
+.kpi b{font-size:24px;font-weight:800;color:light-dark(var(--b700),#9fe1f5);line-height:1.2}
+.kpi.main{background:var(--b700);border-color:var(--b700)}.kpi.main span{color:#cfeef8}.kpi.main b{color:#fff}
+.err-rows{display:grid;gap:8px;margin-top:12px}
+.err-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}
+</style>
+
+<!-- 6 -->
+<section id="phan-cong">
+  <div class="sec-h"><div class="num">6</div><h2>Chặng 2 · Phân công Task</h2></div>
+  <p class="sec-sub">Agent chỉ thấy và log được Task có tên mình. TL / PM phải khai trước.</p>
+
+  <h3>Task gắn cấp nào: theo cờ Use Project Tracker của Process</h3>
+  <div class="grid2">
+    <div class="card hl"><div class="tag">Bật</div><h4>Task cấp Process</h4><ul><li>Task bắt buộc có Process, Project tự điền.</li><li>Task riêng của Process, Process khác không thấy.</li><li>Có KPI Tracker, đủ trường theo template.</li></ul></div>
+    <div class="card"><div class="tag">Tắt</div><h4>Task cấp Project</h4><ul><li>Task chỉ có Project, Process để trống.</li><li>Dùng chung cho mọi Process tắt cờ trong cùng Project.</li><li>Task tối thiểu: Project, Task ID, Task Name.</li></ul></div>
+  </div>
+  <p class="note">Dù Task gắn cấp nào, <b>dòng Internal luôn phải có Process</b>. Goal, Level, lỗi tính theo Process của dòng: hai người cùng Task nhưng khác Process thì mỗi dòng so Goal của Process mình.</p>
+
+  <h3>Khai người trên Task</h3>
+  <ol class="steps">
+    <li>Vào <span class="path">Project Tracker › Task › tab Internal Timesheets › Assignment</span>.</li>
+    <li>Thêm <b>Employees</b>: người home của Process được log chính thức. Nhãn hiển thị dạng <code>[10629] An Thi Thu Quyen</code>, tìm được theo mã hoặc tên.
+      <span class="res">Chỉ người có tên mới thấy Task. Task để trống Employees thì <b>không ai</b> log được.</span></li>
+    <li>Nếu mượn người, thêm dòng <b>Flex Employees</b>: Employee, Flex-In Process, Flex From, Flex To, Flexing Reason. Home Process tự tính.
+      <span class="res">Người FLEX chỉ thấy Task trong khoảng Flex From – To. Status tự tính Upcoming / Active / Expired.</span></li>
+  </ol>
+  <div class="callout info"><b>Flex-In Process</b><p>Task cấp Process: tự điền bằng Process của Task. Task cấp Project: <b>bắt buộc chọn</b>, chỉ chọn được Process thuộc Project đó và đang tắt cờ. Cùng Task, một người không được có hai dòng Flex chồng khoảng ngày.</p></div>
+
+  <h3>Ví dụ: Project Wayfair Merch</h3>
+  <div class="tbl"><table>
+    <tr><th>Task</th><th>Gắn tới</th><th>Ai được log</th></tr>
+    <tr><td>W-001</td><td>Process P1 (bật cờ)</td><td>Employees: Quân (home P1)</td></tr>
+    <tr><td>M-100</td><td>Project, Process trống</td><td>Employees: Mai (home P2), Hùng (home P3) · Flex: Lan, Flex-In P3, 10/11–12/11</td></tr>
+    <tr><td>M-300</td><td>Project, Process trống</td><td>Employees: trống → không ai thấy</td></tr>
+  </table></div>
+  <ul>
+    <li>Mai chọn P2 (Home) → thấy M-100. Dòng có Process = P2, so Goal của P2.</li>
+    <li>Hùng chọn P3 (Home) → cũng thấy M-100, nhưng dòng có Process = P3.</li>
+    <li>Lan ngày 11/11 chọn P3 (Flex) → log được, Is Flex tự tick. Ngày 13/11 không còn thấy P3.</li>
+  </ul>
+  <p class="note">Ví dụ lấy theo sheet "Giải thích Use Project Tracker" của FS.</p>
+
+  <h3>Phân công hàng loạt</h3>
+  <ol class="steps">
+    <li>Export danh sách Task trên Project Tracker, <b>có cột External ID</b>.</li>
+    <li>Điền Employees / Flex Employees vào template, nhận diện nhân viên bằng <b>mã nhân viên</b>.</li>
+    <li>Import cập nhật. Bấm <span class="btn l">Test</span> trước, hết lỗi mới <span class="btn">Import</span>.
+      <span class="res">Có External ID thì Odoo cập nhật Task đang có, không tạo trùng Task.</span></li>
+  </ol>
+</section>
+
+<!-- 7 -->
+<section id="log">
+  <div class="sec-h"><div class="num">7</div><h2>Chặng 3 · Agent log &amp; Submit</h2></div>
+  <p class="sec-sub">Agent ghi giờ và số lượng thật, rồi Submit để gửi QA.</p>
+
+  <h3>Log một dòng</h3>
+  <ol class="steps">
+    <li>Vào <span class="path">Internal Timesheets › My Internal Timesheets</span>, bấm <span class="btn">New</span>. Hoặc vào Task › tab Internal Timesheets › <b>Add a line</b>.
+      <span class="res">Employee = chính mình, Date Report = hôm nay.</span></li>
+    <li>Chọn <b>Process</b>: danh sách chỉ có Process home (ghi "Home") và các Process đang được mượn (ghi "Flex").</li>
+    <li>Chọn <b>Task ID</b>: chỉ hiện Task có tên mình trong Employees / Flex Employees.
+      <span class="res">Thuộc tính Task (Category, Task Type, Platform, Productivity Unit, Unit…) tự điền.</span></li>
+    <li>Nhập <b>Total Hours Logged</b>, <b>Qty Completed</b>, Description và các trường riêng của cụm. Bấm Save.
+      <span class="res">Dòng ở <span class="st k">Draft</span>, có Internal Timesheet ID dạng <code>INT-XO-2612-000101</code>.</span></li>
+  </ol>
+  <div class="callout tip"><b>Log nhiều lần cùng Task trong ngày</b><p>Mỗi đợt nên là một dòng riêng, và ghi rõ đợt đó làm phần nào vào <b>Description</b> (ví dụ mã SKU, order). Khi QA phát hiện lỗi, họ dựa vào đó để gắn lỗi về đúng dòng.</p></div>
+  <div class="callout info"><b>CORE hay FLEX: hệ thống tự xác định</b><p>Process của dòng khác Process home tại Date Report thì <b>Is Flex</b> tự tick, kèm Flex-Out / Flex-In và Flexing Reason (sửa được khi Draft). Agent không tick tay.</p></div>
+
+  <h3>Bấm Submit: hệ thống kiểm tra gì</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:48%">Điều kiện</th><th>Vi phạm thì</th></tr>
+    <tr><td>Total Hours Logged &gt; 0</td><td><span class="st r">Chặn</span></td></tr>
+    <tr><td>Date Report không ở tương lai</td><td><span class="st r">Chặn</span> "Date Report cannot be in the future."</td></tr>
+    <tr><td>Có tên trong Employees / Flex Employees còn hiệu lực</td><td><span class="st r">Chặn</span> "… cannot log … not in Employees / Flex Employees of the task."</td></tr>
+    <tr><td>Task và Process hợp lệ</td><td><span class="st r">Chặn</span></td></tr>
+    <tr><td>Tổng giờ thường trong ngày ≤ 8 h</td><td><span class="st y">Pop-up cảnh báo</span>, chỉ có nút Cancel, dòng giữ Draft</td></tr>
+  </table></div>
+  <p>Submit thành công thì hệ thống tính <b>Level at Date Report</b>, lưu cố định, chuyển <span class="st b">Submitted</span>, QA Status = Not Reviewed, Qty Checked mặc định = Qty Completed, và đưa dòng vào To QA.</p>
+
+  <h3>Quá 8 giờ: tách dòng OT</h3>
+  <p>Giờ thường cố định 8 h/ngày, tính trên <b>tổng các dòng</b> trong ngày (không tính dòng Draft, Cancelled, dòng có OT Category).</p>
+  <ol class="steps">
+    <li>Mai đã Submit 1,5 h. Mai Submit tiếp dòng 7,5 h / 60 SKU → tổng 9 h.
+      <span class="res">Pop-up "Over 8 hours on …", Mai bấm Cancel.</span></li>
+    <li>Mai sửa dòng thành 6,5 h / 52 SKU rồi Submit.</li>
+    <li>Mai tạo dòng mới cùng Task, cùng ngày: 1 h / 8 SKU, chọn <b>OT Category</b> (bắt buộc) và OT Notes, rồi Submit.
+      <span class="res">Dòng OT không tính vào giới hạn 8 h. QA chấm và Confirm như dòng thường.</span></li>
+  </ol>
+  <div class="callout stop"><b>Không ghi 10 h giờ thường trên một dòng</b><p>Hệ thống không tự tách OT. Agent tự giảm giờ và tạo dòng OT riêng.</p></div>
+</section>
+
+<!-- 8 -->
+<section id="qa">
+  <div class="sec-h"><div class="num">8</div><h2>Chặng 4 · QA kiểm tra &amp; chấm lỗi</h2></div>
+  <p class="sec-sub">QA làm hai việc khác nhau: kiểm <b>giờ / số lượng</b> (không tính lỗi) và chấm <b>sản phẩm</b> (tính lỗi).</p>
+
+  <h3>Bước 1 · Kiểm giờ và số lượng</h3>
+  <div class="grid2">
+    <div class="card"><div class="tag">Cách 1</div><h4>QA sửa trực tiếp</h4><p>Dòng Submitted, QA biết số đúng: sửa Total Hours Logged / Qty Completed, bắt buộc ghi <b>QA Adjustment Reason</b>. Giá trị cũ → mới lưu ở chatter. Chấm tiếp bình thường.</p></div>
+    <div class="card"><div class="tag">Cách 2</div><h4>Return to Agent</h4><p>QA không biết số đúng: bấm <span class="btn l">Return to Agent</span>, bắt buộc ghi Return Reason. Dòng về Draft, kết quả QA bị xoá, Agent sửa rồi Submit lại.</p></div>
+  </div>
+
+  <h3>Bước 2 · Chấm từng dòng trên form</h3>
+  <ol class="steps">
+    <li>Mở dòng từ <span class="path">To QA</span> → tab <b>QA &amp; Rework</b>.</li>
+    <li>Nhập <b>Qty Checked</b> (mặc định = Qty Completed).</li>
+    <li>Thêm <b>QA Error Lines</b>: chọn lỗi trong danh sách lỗi của Process (đã lọc theo Scope của công việc), nhập Count, Note.
+      <span class="res">Error Category, Type, Sub Type, Severity, Score tự điền; điểm tính ngay.</span></li>
+    <li>Nhập <b>Qty Unit Error</b>: số đơn vị bị lỗi (một đơn vị nhiều lỗi vẫn tính 1).</li>
+    <li>Bấm kết quả: <span class="btn">Pass</span> hoặc <span class="btn l">Rework Required</span>.</li>
+  </ol>
+
+  <h3>Công thức chất lượng trên một dòng</h3>
+  <div class="formula">
+    <div><b>Total Errors</b> = Σ Count</div>
+    <div><b>Total Deduction</b> = Σ (Score × Count)</div>
+    <div><b>Quality Score</b> = MAX(0, 100 − Total Deduction)</div>
+    <div><b>Error Rate</b> = Qty Unit Error ÷ Qty Checked × 100%</div>
+    <div><b>Perfection Rate</b> = 100% − Error Rate</div>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Ví dụ: Hùng nộp 25 SKU, 2 lỗi nằm ở 2 SKU khác nhau</th><th>Kết quả</th></tr>
+    <tr><td>Wrong form × 1 (Major, 3) + Wrong price × 1 (Critical, 5)</td><td>Total Errors = 2 · Deduction = 8</td></tr>
+    <tr><td>Quality Score</td><td class="hl">100 − 8 = 92</td></tr>
+    <tr><td>Error Rate · Perfection Rate</td><td class="hl">2 ÷ 25 = 8% · 92%</td></tr>
+  </table></div>
+  <p class="note">Nếu cả 2 lỗi nằm trên cùng 1 SKU: Total Errors vẫn = 2, nhưng Qty Unit Error = 1, Error Rate = 4%. Total Errors đếm <b>lỗi</b>, Qty Unit Error đếm <b>sản phẩm lỗi</b>.</p>
+
+  <h3>Thử tính Quality Score</h3>
+  <div class="calc card" id="qaCalc">
+    <div class="cgrid">
+      <label>Qty Checked<input id="qQty" type="number" min="0" step="1" value="25" inputmode="numeric"></label>
+      <label>Qty Unit Error<input id="qUnit" type="number" min="0" step="1" value="2" inputmode="numeric"></label>
+    </div>
+    <div class="err-rows">
+      <div class="err-row"><label>Lỗi 1<input id="qN1" type="text" value="Wrong form (Major)"></label><label>Score<input id="qS1" type="number" min="0" step="0.5" value="3" inputmode="decimal"></label><label>Count<input id="qC1" type="number" min="0" step="1" value="1" inputmode="numeric"></label></div>
+      <div class="err-row"><label>Lỗi 2<input id="qN2" type="text" value="Wrong price (Critical)"></label><label>Score<input id="qS2" type="number" min="0" step="0.5" value="5" inputmode="decimal"></label><label>Count<input id="qC2" type="number" min="0" step="1" value="1" inputmode="numeric"></label></div>
+      <div class="err-row"><label>Lỗi 3<input id="qN3" type="text" value=""></label><label>Score<input id="qS3" type="number" min="0" step="0.5" value="0" inputmode="decimal"></label><label>Count<input id="qC3" type="number" min="0" step="1" value="0" inputmode="numeric"></label></div>
+    </div>
+    <div class="cout" id="qOut"></div>
+  </div>
+
+  <h3>Ba kết quả QA khác nhau thế nào</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:18%"></th><th>Pass</th><th>Rework Required</th><th>Return to Agent</th></tr>
+    <tr><td><b>Dùng khi</b></td><td>Sản phẩm đạt (vẫn có thể có lỗi nhẹ)</td><td>Sản phẩm làm sai, phải sửa</td><td>Sai giờ / số lượng</td></tr>
+    <tr><td><b>Điều kiện</b></td><td>Qty Checked &gt; 0</td><td>Ít nhất 1 QA Error Line</td><td>Bắt buộc Return Reason</td></tr>
+    <tr><td><b>Dòng hiện tại</b></td><td><span class="st">QA Checked</span></td><td><span class="st">QA Checked</span>, giữ điểm, giờ vẫn được chốt</td><td><span class="st k">Draft</span>, xoá kết quả QA</td></tr>
+    <tr><td><b>Tính lỗi / Rework</b></td><td>Tính lỗi đã ghi</td><td>Có, tính Rework cho người làm gốc</td><td>Không</td></tr>
+    <tr><td><b>Dòng mới</b></td><td>Không</td><td>Có: dòng sửa Round + 1</td><td>Không</td></tr>
+  </table></div>
+  <div class="callout stop"><b>Không tự chấm dòng của mình</b><p>QA trùng Employee của dòng thì bị chặn: "You cannot review your own timesheet line." Sau QA Checked thì QA Error Lines bị khoá; muốn sửa, TL bấm Return to Agent để chấm lại.</p></div>
+
+  <h3>Bước 2 (cách nhanh) · Import QA Errors hàng loạt</h3>
+  <p>QA thường phải chấm hàng trăm dòng, nên đây là cách làm <b>chính</b> cần hướng dẫn kỹ.</p>
+  <ol class="steps">
+    <li>Vào <span class="path">Timesheets › Internal Timesheets › Import QA Errors</span>, hoặc tick các dòng trong To QA → <span class="btn l">Actions</span> › <b>Import QA Errors</b>. Bấm <span class="btn l">Download Template</span>.
+      <span class="res">File có 3 sheet: dữ liệu Internal Timesheet, danh mục Error Combinations của Process, Instructions.</span></li>
+    <li>Điền trên Excel: Qty Checked, Qty Unit Error, Errors/Error Combination (copy từ sheet danh mục), Errors/Count, Errors/Note. Sửa Total Hours Logged nếu sai.</li>
+    <li>Upload file, bấm <span class="btn l">Check File</span> để kiểm dữ liệu.</li>
+    <li>Xem kết quả kiểm tra (dòng Not Found / Conflict được báo riêng), bấm <span class="btn">Apply</span>, xác nhận, rồi mở vài dòng kiểm tra lại điểm.
+      <span class="res">Quality Score, Error Rate, Perfection Rate tự tính lại.</span></li>
+  </ol>
+  <div class="tbl"><table>
+    <tr><th>External ID</th><th>Hours</th><th>Qty Checked</th><th>Qty Unit Error</th><th>Error Combination</th><th>Count</th></tr>
+    <tr><td>INT_EXT_001</td><td>5</td><td>100</td><td>3</td><td>Missing Information (3 điểm)</td><td>2</td></tr>
+    <tr><td></td><td></td><td></td><td></td><td>Incorrect Price (5 điểm)</td><td>2</td></tr>
+  </table></div>
+  <p class="note">Một dòng timesheet nhiều lỗi: mỗi lỗi một hàng Excel, các hàng sau để trống External ID và các cột số. Kết quả: Total Errors 4 · Error Rate 3% · Deduction 16 · Quality Score 84.</p>
+  <div class="callout warn"><b>Quy tắc khi import</b>
+    <ul>
+      <li><b>Giữ nguyên External ID</b>: hệ thống nhận diện dòng bằng cột này, không dò theo Employee + ngày + Task.</li>
+      <li>Không sort, lọc hay chèn hàng sau khi đã điền lỗi: hàng lỗi để trống External ID bám theo hàng ngay trên.</li>
+      <li>Import lại thì danh sách lỗi được <b>thay thế</b>, không cộng dồn. Để trống Error Combination thì lỗi cũ bị xoá.</li>
+      <li>Để trống Hours / Qty Checked / Qty Unit Error thì giữ giá trị hiện tại. Cột màu xám chỉ để đối chiếu.</li>
+      <li>Error Combination phải đúng Process, Scope và còn hiệu lực.</li>
+    </ul></div>
+  <div class="callout tip"><b>Đã kiểm trên dev 25/12</b><p>Wizard Import QA Errors đã có trên dev với các nút Download Template, Check File, Apply, Upload Another File. Khi Apply, hệ thống cảnh báo: lỗi của mọi dòng trong file sẽ bị thay thế; dòng Not Found hoặc Conflict giữ nguyên.</p></div>
+</section>
+
+<!-- 9 -->
+<section id="rework">
+  <div class="sec-h"><div class="num">9</div><h2>Chặng 5 · Rework</h2></div>
+  <p class="sec-sub">Mỗi lần QA trả sửa là một vòng (Round). Không giới hạn số vòng.</p>
+  <div class="lane"><span class="st">Round 0 · làm gốc</span><span class="ar">→</span><span class="st y">QA: Rework</span><span class="ar">→</span><span class="st">Round 1</span><span class="ar">→</span><span class="st y">QA: Rework</span><span class="ar">→</span><span class="st">Round 2</span><span class="ar">→</span><span class="st g">QA: Pass · chuỗi Closed</span></div>
+  <p class="note">Chuỗi rework = dòng gốc + mọi dòng sửa. Chuỗi kết thúc khi một vòng được Pass.</p>
+
+  <h3>Luồng sửa từng bước</h3>
+  <ol class="steps">
+    <li>QA bấm <span class="btn l">Rework Required</span> → hộp thoại: <b>Assigned Back To</b> (mặc định chính Agent), <b>Rework Cause</b>, <b>Reassignment Reason</b> (bắt buộc nếu giao người khác) → Confirm Rework.
+      <span class="res">Dòng gốc QA Checked / Rework Required, giữ điểm. Hệ thống tạo sẵn dòng sửa "Rework R1 of INT-…" ở Draft, hiện trong My Rework To Do.</span></li>
+    <li>Người sửa mở dòng sửa, nhập giờ sửa thật, Save. Chưa sửa xong thì <b>chưa Submit</b>.</li>
+    <li>Sửa sang ngày khác: trên dòng sửa Draft bấm <span class="btn l">Add Rework Line</span>, nhập giờ ngày đó.
+      <span class="res">Dòng mới cùng Round, cùng Task, cùng Qty; Date Report = hôm nay.</span></li>
+    <li>Sửa xong hết: bấm <span class="btn">Submit</span> trên bất kỳ dòng nào của vòng.
+      <span class="res">Cả vòng Submitted cùng lúc. To QA chỉ hiện <b>dòng ngày cuối</b> của vòng.</span></li>
+    <li>QA chấm <b>một lần</b> trên dòng ngày cuối. Pass → chuỗi Closed. Còn sai → Rework Required → sinh vòng tiếp theo.</li>
+  </ol>
+  <div class="grid2">
+    <div class="card"><div class="tag">Rework Cause</div><ul><li><b>Agent</b>: tính vào Rework Rate cá nhân</li><li>Customer Input</li><li>Wrong Instruction</li><li>Customer Returned</li></ul></div>
+    <div class="card"><div class="tag">Dòng sửa do hệ thống tạo</div><ul><li>Employee = Assigned Back To</li><li>Qty = Qty của Round 0 (không tách)</li><li>Hours = 0, người sửa tự nhập</li><li>Is Rework ✓, Rework Of, Root, Round tự gán, không sửa tay</li></ul></div>
+  </div>
+
+  <h3>Ví dụ: A làm sai, B sửa (Task Y, 25 SKU)</h3>
+  <div class="tbl"><table>
+    <tr><th>Dòng</th><th>Ngày · Người</th><th>Round</th><th>Giờ</th><th>QA</th><th>Quality</th></tr>
+    <tr><td>INT-WF-2611-000200</td><td>03/11 · A</td><td>0</td><td>3</td><td><span class="st y">Rework Required</span></td><td>92</td></tr>
+    <tr><td>INT-WF-2611-000215</td><td>04/11 · B</td><td>1</td><td>1,5</td><td><span class="st g">Pass</span></td><td>100</td></tr>
+  </table></div>
+  <div class="tbl"><table>
+    <tr><th>Chỉ số</th><th>A (làm sai)</th><th>B (người sửa)</th><th>Task Y</th></tr>
+    <tr><td>Chất lượng</td><td>92 tính cho A</td><td>100 tính cho B</td><td>—</td></tr>
+    <tr><td>Rework</td><td>+1 (A là Accountable)</td><td>0</td><td>1 chuỗi</td></tr>
+    <tr><td>Năng suất</td><td>25 SKU ÷ 3 h (ghi chú Rework)</td><td>25 SKU ÷ 1,5 h = 16,67 SKU/h (Rework-Fix)</td><td>25 SKU ÷ 4,5 h</td></tr>
+  </table></div>
+  <div class="callout warn"><b>Không cộng sản lượng hai lần</b><p>Mỗi người được tính năng suất riêng trên Qty của Round 0, nhưng Qty của dòng sửa <b>không</b> cộng vào sản lượng Task: Task Y vẫn là 25 SKU, không phải 50. Năng suất ghi nhận vào ngày cuối của vòng được Pass, chỉ lấy dòng Confirmed.</p></div>
+
+  <h3>Chặn và thông báo</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:46%">Tình huống</th><th>Thông báo</th></tr>
+    <tr><td>Rework Required khi chưa có lỗi</td><td>Add at least one QA Error Line before Rework Required.</td></tr>
+    <tr><td>Giao người khác mà không ghi lý do</td><td>Reassignment Reason is required when another employee fixes it.</td></tr>
+    <tr><td>Return dòng gốc đã sinh dòng sửa</td><td>Cannot return: a rework line already exists for this line.</td></tr>
+    <tr><td>Xoá / Cancel dòng sửa cuối cùng của vòng</td><td>Cannot delete the only line of this rework round.</td></tr>
+  </table></div>
+  <p>Trên dòng gốc theo dõi: <b>Chain Status</b> (No Rework / In Rework / Closed), Rework Rounds, Total Rework Hours, Rework Accountable và bảng các dòng trong chuỗi.</p>
+</section>
+
+<!-- 10 -->
+<section id="confirm">
+  <div class="sec-h"><div class="num">10</div><h2>Chặng 6 · Confirm</h2></div>
+  <p class="sec-sub">QA hoặc TL chốt. Không cần cả hai cùng Confirm.</p>
+  <ol class="steps">
+    <li>Vào <span class="path">To Confirm</span>, tick nhiều dòng <span class="st">QA Checked</span> → <span class="btn">Confirm (n)</span>. Hoặc bấm Confirm trên form.
+      <span class="res">State = <span class="st g">Confirmed</span>, ghi Confirmed By / Date, khoá toàn bộ.</span></li>
+    <li>Hệ thống cập nhật Flex Tenure nếu là dòng Is Flex, và dòng đủ điều kiện vào báo cáo, tạo Public.</li>
+  </ol>
+  <div class="callout info"><b>TL thấy sai sau khi QA chấm</b><p>TL bấm Return to Agent khi dòng đang QA Checked (chỉ khi chưa sinh dòng sửa). Dòng về Draft, Agent sửa, QA chấm lại từ đầu. Dòng Confirmed thì không Return được.</p></div>
+  <div class="callout tip"><b>Dòng Rework Required vẫn Confirm bình thường</b><p>Giờ của dòng gốc được chốt vì người đó làm thật. Năng suất thì tính theo quy tắc chuỗi Rework.</p></div>
+
+  <h3>Ai sửa được gì theo trạng thái</h3>
+  <div class="tbl"><table>
+    <tr><th>State</th><th>Giờ, số lượng, Task</th><th>Trường QA</th></tr>
+    <tr><td><span class="st k">Draft</span></td><td>Agent (dòng mình), TL sửa</td><td>Ẩn / chỉ đọc</td></tr>
+    <tr><td><span class="st b">Submitted</span></td><td>Khoá với Agent. QA sửa kèm QA Adjustment Reason, hoặc Return</td><td>QA sửa</td></tr>
+    <tr><td><span class="st">QA Checked</span></td><td>Khoá (TL có thể Return)</td><td>Khoá</td></tr>
+    <tr><td><span class="st g">Confirmed</span></td><td>Khoá</td><td>Khoá</td></tr>
+  </table></div>
+</section>
+
+<!-- 11 -->
+<section id="bao-cao">
+  <div class="sec-h"><div class="num">11</div><h2>Chặng 7 · Báo cáo</h2></div>
+  <p class="sec-sub">Internal Timesheet là dữ liệu chi tiết; các màn báo cáo chỉ tổng hợp.</p>
+  <div class="grid3">
+    <div class="card hl"><div class="tag">Productivity &amp; Quality</div><p>Năng suất, chất lượng, rework theo Employee × Process × Productivity Unit × Level, theo kỳ Date Report.</p></div>
+    <div class="card"><div class="tag">Agent Work History</div><p>Lịch sử làm việc tại CORE / FLEX Process: Working Days, Standard Hours, Logged vs Approved Hours, OT.</p></div>
+    <div class="card"><div class="tag">Employee › Work History</div><p>Thâm niên và Current Level theo từng Process, kèm các kỳ Flex Tenure.</p></div>
+  </div>
+
+  <h3>Công thức Productivity &amp; Quality</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:24%">Chỉ số</th><th>Công thức</th></tr>
+    <tr><td>Hours Logged</td><td>Σ giờ các dòng Confirmed của Employee</td></tr>
+    <tr><td>Actual Productivity</td><td>Productive Qty ÷ Productive Hours (Unit per Time), hoặc ngược lại (Time per Unit). Làm tròn 2 số</td></tr>
+    <tr><td>Goal Speed</td><td>Tra tab Goal Speed của Process: cùng Level at Date Report, cùng Productivity Unit, khớp Scope</td></tr>
+    <tr><td>Productivity Rate</td><td>Unit per Time: Actual ÷ Goal × 100% · Time per Unit: Goal ÷ Actual × 100%</td></tr>
+    <tr><td>Quality Score</td><td>Σ(Quality Score × Qty Checked) ÷ Σ Qty Checked, gồm cả dòng sửa</td></tr>
+    <tr><td>Error Rate</td><td>Σ Qty Unit Error ÷ Σ Qty Checked × 100%</td></tr>
+    <tr><td>Rework Rate</td><td>Số dòng Round 0 bị Rework (Cause = Agent) ÷ số dòng Round 0 đã chấm</td></tr>
+    <tr><td>Rework Hours Caused</td><td>Tổng giờ sửa của các chuỗi mà Employee là Accountable, Cause = Agent</td></tr>
+  </table></div>
+  <div class="callout stop"><b>Không lấy trung bình của các tỷ lệ</b><p>Tỷ lệ tổng hợp phải tính <b>tổng chia tổng</b> từ số liệu gốc. Không gộp các Productivity Unit hay Level khác nhau. Agent đổi Level giữa kỳ thì báo cáo tách dòng theo Level đã lưu trên từng dòng.</p></div>
+
+  <h3>Standard Hours</h3>
+  <div class="tbl"><table>
+    <tr><th>HC Method</th><th>Công thức</th><th>Ví dụ (HC 10, CORE có ca 8)</th></tr>
+    <tr><td>Follow Process HC Actual</td><td>HC Actual × 8</td><td>80 h</td></tr>
+    <tr><td>Allocate By Calendar</td><td>Số CORE có ca hợp lệ × 8 (loại Standby, TL, Internal QA)</td><td>64 h</td></tr>
+  </table></div>
+  <p class="note">Standard Hours Scope trên Project: tính theo từng Process hoặc cộng cả Project. Khác với Standard Hours cá nhân trong Agent Work History (lấy theo lịch của Employee).</p>
+</section>
+
+<!-- 12 -->
+<section id="public">
+  <div class="sec-h"><div class="num">12</div><h2>Internal → Public Timesheet</h2></div>
+  <p class="sec-sub">Gộp các dòng nội bộ đã Confirmed thành số liệu báo khách. Các bước và thông báo dưới đây anh đã chạy thật trên dev ngày 25/12/2026.</p>
+
+  <div class="callout info"><b>Một ý cần nhớ: luôn là gộp N dòng → 1 dòng</b><p>Cả Xometry lẫn Wayfair, CE đều gộp nhiều dòng Internal thành 1 dòng Public. Khác nhau ở <b>tiêu chí gộp</b>: có tách theo từng Agent hay không.</p></div>
+
+  <div class="grid2">
+    <div class="card"><div class="tag">Public by Process = Tắt · Xometry</div><h4>Gộp theo từng Agent</h4>
+      <p>Cùng <b>Process + Task + Date Report + OT Category + Employee</b> → 1 dòng.</p>
+      <p>Agent Name = Public Agent Name của Employee. HC để trống.</p></div>
+    <div class="card hl"><div class="tag">Public by Process = Bật · Wayfair, CE</div><h4>Gộp chung cả Process</h4>
+      <p>Cùng <b>Process + Task + Date Report + OT Category</b> → 1 dòng, cộng mọi Agent.</p>
+      <p>Agent Name để trống. HC = số người trong nhóm.</p></div>
+  </div>
+
+  <h3>Bước 0 · Kiểm tra trước khi tạo</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:24%">Cần có</th><th style="width:30%">Khai ở đâu</th><th>Thiếu thì sao</th></tr>
+    <tr><td>Cờ <b>Public by Process</b></td><td>Form Process, cạnh Use Project Tracker</td><td>Gộp sai kiểu (theo Agent thay vì theo Process hoặc ngược lại)</td></tr>
+    <tr><td><b>Public Agent Name</b></td><td>Hồ sơ Employee. Mặc định = tên Employee</td><td>Tạo theo Agent bị chặn</td></tr>
+    <tr><td><b>Customer Code</b></td><td>Dòng Internal, hoặc Task, hoặc Customer của Project</td><td>Bị chặn. <span class="st y">Dev có, FS 1.22 chưa ghi</span></td></tr>
+    <tr><td>Mọi dòng cùng nhóm đã <b>Confirmed</b></td><td>Luồng QA → Confirm</td><td>Bị chặn cả nhóm</td></tr>
+  </table></div>
+
+  <h3>Bước 1–8 · Tạo Public</h3>
+  <ol class="steps">
+    <li>Vào <span class="path">Timesheets › Internal Timesheets › All Internal Timesheets</span>.</li>
+    <li>Bật filter <b>Confirmed</b> và <b>Not in Public</b>. Lọc thêm Process, Date Report.
+      <span class="res">Chỉ còn các dòng đã chốt và chưa tạo Public.</span></li>
+    <li>Bật thử filter <b>Blocking Public</b>: hiện dòng chưa Confirmed nằm cùng nhóm.
+      <span class="res">Có dòng hiện ra thì xử lý trước: Confirm, hoặc Cancel nếu dòng đó sai.</span></li>
+    <li>Group By <b>Process › Date Report</b> (thêm Task bằng Custom Group) rồi tick <b>cả nhóm</b>. Gộp theo Process thì phải tick đủ dòng của <b>mọi Agent</b>.</li>
+    <li>Bấm <span class="btn l">Create Public Timesheet</span> trên thanh nút (cạnh Confirm).</li>
+    <li>Có lỗi: popup <b>Invalid Operation</b> liệt kê <b>tất cả</b> lỗi, không tạo dòng nào. Sửa hết rồi bấm lại.<br>
+      Không lỗi: popup <i>"Create n Public Timesheet lines from m Internal lines?"</i> → <span class="btn">Confirm</span>.
+      <span class="res">n = số dòng Public sẽ tạo, m = số dòng Internal đã chọn. Kiểm tra n có đúng số nhóm em dự kiến không trước khi Confirm.</span></li>
+    <li>Hệ thống mở danh sách Public vừa tạo. Kiểm: <b>Source = From Internal</b>, <b>Public Timesheet Batch</b> dạng <code>I2P-YYYYMMDD-001</code>, <b>System Status = Draft</b>, giờ, Qty, Agent Name, HC.
+      <span class="res">Trên dòng Internal, ô Public Line trỏ sang dòng Public. Trên Public, Internal Lines liệt kê các dòng nguồn.</span></li>
+    <li>Kiểm xong thì Publish như hiện tại: <span class="btn l">Actions</span> › <b>Publish Timesheets</b>.</li>
+  </ol>
+  <div class="callout tip"><b>Xem lại một lần tạo</b><p>Vào <span class="path">Timesheets › Public Timesheet</span>, filter <b>From Internal</b>, Group By <b>Public Timesheet Batch</b>. Mỗi lần bấm Confirm sinh 1 mã Batch.</p></div>
+
+  <h3>Thông báo chặn (anh đã gặp trên dev)</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:26%">Tình huống</th><th>Thông báo trên hệ thống</th><th style="width:22%">Cách xử lý</th></tr>
+    <tr><td>Dòng chưa Confirmed</td><td><code>INT-…: only Confirmed lines can be sent to Public Timesheet.</code></td><td>Đi hết QA → Confirm</td></tr>
+    <tr><td>Dòng đã tạo Public rồi</td><td><code>INT-…: Public Timesheet PUB-… was already created from this line.</code></td><td>Bỏ chọn dòng đó</td></tr>
+    <tr><td>Chọn thiếu dòng trong nhóm</td><td><code>{Process} / {Task} / {Ngày} / {Agent}: 1 other Internal lines of this group are not selected or not Confirmed yet (INT-… – Draft – {Employee}).</code></td><td>Tick thêm, hoặc Confirm / Cancel dòng được nêu</td></tr>
+    <tr><td>Đã có Public cùng nhóm (kể cả dòng import)</td><td><code>Public Timesheet already exists for {Process} / {Task} / {Ngày} / {Agent}: PUB-….</code></td><td>Xoá dòng Public cũ (Draft) nếu muốn tạo lại</td></tr>
+    <tr><td>Thiếu Customer Code</td><td><code>…: Customer Code is empty on the Internal lines, the Task and the Customer of the Project.</code></td><td>Điền Customer Code trên Task hoặc Project</td></tr>
+    <tr><td>Thiếu Public Agent Name (theo Agent)</td><td><code>{Employee}: Public Agent Name is empty…</code> <span class="mini">(theo FS, chưa gặp trên dev)</span></td><td>Điền trên hồ sơ Employee</td></tr>
+  </table></div>
+
+  <h3>Ví dụ thật trên dev</h3>
+  <div class="tabs" role="tablist" data-g="pubex">
+    <button class="on" data-t="px1">Theo Agent · Xometry</button><button data-t="px2">Theo Agent · có dòng Rework</button><button data-t="px3">Theo Process · Wayfair</button>
+  </div>
+  <div class="tabp on" id="px1">
+    <p>Process <b>XO - Case Managers - T1 - Day Shift</b>, Task <b>IT23-P1-T1</b>, 22/12/2026.</p>
+    <div class="tbl"><table>
+      <tr><th>Dòng Internal</th><th>Employee</th><th>Giờ</th><th>Qty</th><th>Productivity</th></tr>
+      <tr><td>INT-XO-2612-020502</td><td>Trinh Thi Minh Tam</td><td>3</td><td>25</td><td>8,33 link/h</td></tr>
+      <tr><td><b>→ PUB-XOMETRY-640786</b></td><td>Agent Name: Trinh Thi Minh Tam</td><td class="hl">3</td><td class="hl">25</td><td class="hl">8,33</td></tr>
+    </table></div>
+    <p class="note">Batch <code>I2P-20261225-001</code>. Customer Code XCMR lấy từ Task. Level, QA Status để trống trên Public.</p>
+  </div>
+  <div class="tabp" id="px2">
+    <p>Process <b>XO - Case Managers - T3 - Night Shift</b>, Than Dinh Huong Ly, 23/12/2026.</p>
+    <div class="tbl"><table>
+      <tr><th>Dòng Internal</th><th>Loại</th><th>Giờ</th><th>Qty</th></tr>
+      <tr><td>INT-XO-2612-020514</td><td>Làm gốc</td><td>3</td><td>25</td></tr>
+      <tr><td>INT-XO-2612-020515</td><td>Làm gốc</td><td>2</td><td>20</td></tr>
+      <tr><td>INT-XO-2612-020516</td><td>Dòng sửa (Is Rework)</td><td>1</td><td>20</td></tr>
+      <tr><td><b>→ PUB-XOMETRY-640784</b></td><td></td><td class="hl">6</td><td class="hl">45</td></tr>
+    </table></div>
+    <p class="note">Giờ cộng cả dòng sửa (3 + 2 + 1 = 6). Qty <b>không</b> cộng dòng sửa (25 + 20 = 45). Productivity tính lại: 45 ÷ 6 = 7,5.</p>
+  </div>
+  <div class="tabp" id="px3">
+    <p>Process <b>Gen AI Test</b> (Wayfair, Public by Process bật), Task <b>Training/Testing</b>, 25/12/2026.</p>
+    <div class="tbl"><table>
+      <tr><th>Dòng Internal</th><th>Employee</th><th>Giờ</th><th>Qty</th><th>Batch ID</th><th>SKU</th><th>Productivity</th></tr>
+      <tr><td>INT-WF-2612-073226</td><td>Trinh Thi Minh Tam</td><td>3</td><td>25</td><td>BATCH-A</td><td>SKU-TEST-I2P</td><td>7,2 min/row</td></tr>
+      <tr><td>INT-WF-2612-073227</td><td>Pham Thi Trang</td><td>2</td><td>15</td><td>BATCH-B</td><td>SKU-TEST-I2P</td><td>8 min/row</td></tr>
+      <tr><td><b>→ PUB-WAYFAIR-640787</b></td><td>Agent Name trống · HC 2</td><td class="hl">5</td><td class="hl">40</td><td class="hl">trống</td><td class="hl">SKU-TEST-I2P</td><td class="hl">7,5</td></tr>
+    </table></div>
+    <p class="note">Batch ID khác nhau nên để trống (rule SAME). SKU giống nhau nên giữ. Productivity tính lại từ tổng: 300 phút ÷ 40 = 7,5, không lấy trung bình (7,2 + 8) ÷ 2 = 7,6.</p>
+  </div>
+
+  <h3>Những gì không sang Public</h3>
+  <div class="grid2">
+    <div class="card"><div class="tag">Không chuyển</div><ul><li>State, QA Status, QA Errors, Quality Score, Error Rate</li><li>Level, Is Flex, Rework Round, Rework Of</li><li>Mã INT- của Internal, Confirmed By / Date</li></ul></div>
+    <div class="card"><div class="tag">Hệ thống tự gán</div><ul><li><b>Employee</b> = người bấm tạo (tên Agent nằm ở Agent Name)</li><li><b>Quantity</b> (unit_amount) = 0 để không đếm giờ hai lần trong báo cáo Timesheet chuẩn</li><li>Mã Public theo quy tắc Public, Source, Batch</li></ul></div>
+  </div>
+  <div class="callout warn"><b>Chỉ tạo mới, không cập nhật</b><p>Sửa dòng Internal sau khi đã tạo Public thì Public <b>không</b> tự đổi. Muốn làm lại: xoá dòng Public (theo FS chỉ xoá được khi còn Draft), ô Public Line trên Internal tự trống, rồi tạo lại.</p></div>
+</section>
+
+
+<!-- 13 -->
+<section id="field-rules">
+  <div class="sec-h"><div class="num">13</div><h2>Public Field Rules: công thức từng trường</h2></div>
+  <p class="sec-sub">Mỗi trường có 1 mã quy tắc cho cách gộp theo Agent và 1 mã cho cách gộp theo Process. Bảng dưới có đủ 239 trường theo FS: 237 bản ghi lấy từ dev, đối chiếu từng dòng, cộng 2 trường hệ thống tự gán.</p>
+
+  <div class="callout tip"><b>Đối soát dev với FS (25/12/2026): khớp</b><p>FS có 239 trường, dev có 237 bản ghi. Hai trường thiếu là <b>Public Timesheet Batch</b> và <b>Source</b>: hệ thống tự gán bằng code nên không cần nằm trong bảng rule (anh đã thấy cả hai được ghi đúng khi tạo). 237 trường còn lại: <b>0 trường lệch rule</b>, không có bản ghi bị tắt (Active).</p></div>
+
+  <h3>Câu hỏi duy nhất của mọi mã</h3>
+  <p>Gộp nhiều dòng Internal thành 1 dòng Public thì <b>ô này lấy giá trị nào?</b> Ví dụ dùng chung cho bảng dưới:</p>
+  <div class="tbl"><table>
+    <tr><th></th><th>Dòng 1 · Tam (tạo trước)</th><th>Dòng 2 · Trang (tạo sau)</th></tr>
+    <tr><td>Giờ / Qty</td><td>3 h / 25</td><td>2 h / 15</td></tr>
+    <tr><td>Batch ID · SKU</td><td>A · X1</td><td>B · X1</td></tr>
+    <tr><td>Assigned Date</td><td>22/12</td><td>20/12</td></tr>
+    <tr><td>Actual Quality</td><td>100%</td><td>90%</td></tr>
+    <tr><td>Languages</td><td>EN</td><td>VN</td></tr>
+  </table></div>
+
+  <div class="tbl"><table class="legend">
+    <tr><th style="width:12%">Mã</th><th style="width:30%">Nghĩa</th><th>Ví dụ ra</th><th style="width:9%">Theo Agent</th><th style="width:9%">Theo Process</th></tr>
+    <tr class="lg"><td colspan="5">1 · Không lấy từ số liệu dòng Internal</td></tr>
+    <tr><td><button class="rc k" data-r="KEY">KEY</button></td><td>Là tiêu chí gộp. Các dòng trong nhóm vốn giống nhau.</td><td>Process, Task, Date Report, OT Category</td><td>9</td><td>9</td></tr>
+    <tr><td><button class="rc k" data-r="TASK">TASK</button></td><td>Lấy theo Task của nhóm.</td><td>Unit, Category, Task Type</td><td>10</td><td>10</td></tr>
+    <tr><td><button class="rc k" data-r="RECALC">RECALC</button></td><td>Tính lại trên dòng Public sau khi cộng.</td><td>Productivity = tổng Qty ÷ tổng giờ; Week, Month</td><td>25</td><td>25</td></tr>
+    <tr><td><button class="rc k" data-r="SYSTEM">SYSTEM</button></td><td>Hệ thống gán.</td><td>Draft, mã PUB-, Batch, Source, Employee = người bấm</td><td>8</td><td>8</td></tr>
+    <tr class="lg"><td colspan="5">2 · Cộng hoặc đếm</td></tr>
+    <tr><td><button class="rc g" data-r="SUM">SUM</button></td><td>Cộng các dòng (trống tính 0).</td><td>Giờ = <b>5 h</b>. Qty chỉ cộng dòng làm gốc = <b>40</b></td><td>80</td><td>78</td></tr>
+    <tr><td><button class="rc g" data-r="COUNT">COUNT</button></td><td>Đếm số Employee khác nhau.</td><td>HC = <b>2</b></td><td>0</td><td>1</td></tr>
+    <tr><td><button class="rc g" data-r="FLEX">FLEX</button></td><td>Chỉ cộng các dòng Is Flex.</td><td>Trang là Flex → Flex-in Hours = <b>2 h</b></td><td>0</td><td>2</td></tr>
+    <tr class="lg"><td colspan="5">3 · Chọn một giá trị</td></tr>
+    <tr><td><button class="rc b" data-r="SAME">SAME</button></td><td>Giống nhau thì lấy, <b>khác nhau thì để trống</b>.</td><td>SKU = <b>X1</b>; Batch ID = <b>trống</b>; Description khác nhau = <b>"/"</b></td><td>75</td><td>61</td></tr>
+    <tr><td><button class="rc b" data-r="MIN">MIN</button></td><td>Ngày sớm nhất.</td><td>Assigned Date = <b>20/12</b></td><td>6</td><td>6</td></tr>
+    <tr><td><button class="rc b" data-r="MAX">MAX</button></td><td>Ngày muộn nhất.</td><td>Completed Date = <b>22/12</b></td><td>6</td><td>6</td></tr>
+    <tr><td><button class="rc b" data-r="LAST">LAST</button></td><td>Giá trị của dòng tạo sau cùng (ID lớn nhất).</td><td>Backlog EOD lấy của <b>Trang</b></td><td>2</td><td>2</td></tr>
+    <tr class="lg"><td colspan="5">4 · Gộp hoặc trung bình</td></tr>
+    <tr><td><button class="rc p" data-r="CONCAT">CONCAT</button></td><td>Nối chữ, cách "; ", bỏ trùng.</td><td>Notes = <b>"A; B"</b></td><td>5</td><td>6</td></tr>
+    <tr><td><button class="rc p" data-r="UNION">UNION</button></td><td>Gộp danh sách chọn nhiều.</td><td>Languages = <b>EN, VN</b></td><td>0</td><td>1</td></tr>
+    <tr><td><button class="rc p" data-r="WAVG">WAVG</button></td><td>Trung bình theo Qty: ai làm nhiều nặng hơn.</td><td>Quality = (100×25 + 90×15) ÷ 40 = <b>96,25%</b>, không phải 95%</td><td>12</td><td>12</td></tr>
+    <tr class="lg"><td colspan="5">5 · Tên người hoặc bỏ</td></tr>
+    <tr><td><button class="rc y" data-r="AGENT">AGENT</button></td><td>Lấy Public Agent Name của Employee.</td><td>Agent Name = <b>Trinh Thi Minh Tam</b></td><td>1</td><td>0</td></tr>
+    <tr><td><button class="rc r" data-r="BLANK">BLANK</button></td><td>Để trống, không đưa sang khách.</td><td>Agent Name, Working Shift khi gộp theo Process</td><td>0</td><td>12</td></tr>
+  </table></div>
+  <p class="note">Bấm vào một mã để lọc bảng đầy đủ phía dưới.</p>
+
+  <div class="callout info"><b>Chọn mã cho một trường mới: hỏi theo thứ tự</b>
+    <ol>
+      <li>Có được cho khách thấy không? Không → <b>BLANK</b>.</li>
+      <li>Là tiêu chí phân nhóm (Process, Task, ngày)? → <b>KEY</b>. Thuộc về Task? → <b>TASK</b>.</li>
+      <li>Là số đếm, số giờ cộng được? → <b>SUM</b>.</li>
+      <li>Là tỷ lệ, điểm, TAT? → <b>WAVG</b> hoặc <b>RECALC</b>. <b>Không dùng SUM</b>.</li>
+      <li>Là chữ: cần giữ đủ thì <b>CONCAT</b>, chỉ cần khi thống nhất thì <b>SAME</b>. Là ngày: <b>MIN</b> / <b>MAX</b>.</li>
+    </ol></div>
+
+  <h3>Sửa rule ở đâu</h3>
+  <ol class="steps">
+    <li>Vào <span class="path">Timesheets › Public Field Rules</span>. Mỗi dòng là 1 trường: Field, Technical Name, Rule by Agent, Rule by Process, Note, Active.</li>
+    <li>Bấm vào ô Rule, chọn mã mới, Save.
+      <span class="res">Áp dụng cho các lần tạo Public <b>sau đó</b>. Dòng Public đã tạo không đổi.</span></li>
+    <li>Trường không có trong bảng (hoặc tắt Active) thì <b>không</b> được chuyển sang Public.</li>
+  </ol>
+  <div class="callout warn"><b>Chỉ Admin sửa, và ghi lại lý do</b><p>Đổi rule làm thay đổi số liệu gửi khách. Mỗi lần đổi nên ghi vào cột Note: ngày, người yêu cầu, lý do.</p></div>
+
+  <h3>Bảng đầy đủ</h3>
+  <div class="calc card frbox">
+    <div class="cgrid">
+      <label>Tìm trường<input id="frQ" type="search" placeholder="VD: batch, sku, quality" autocomplete="off"></label>
+      <label>Mã quy tắc<select id="frR"><option value="">Tất cả</option></select></label>
+      <label>Nhóm trên form<select id="frT"><option value="">Tất cả</option></select></label>
+      <label class="chk"><span>Chỉ trường khác nhau giữa 2 cách</span><input id="frD" type="checkbox"></label>
+    </div>
+    <div class="frc" id="frC"></div>
+  </div>
+  <div class="tbl frt"><table>
+    <thead><tr><th style="width:15%">Nhóm</th><th style="width:25%">Trường</th><th style="width:10%">Theo Agent</th><th style="width:10%">Theo Process</th><th>Ghi chú (FS)</th></tr></thead>
+    <tbody id="frB"></tbody>
+  </table></div>
+
+  <h3>Điểm cần chốt với các chị CENNOS</h3>
+  <p>Rule đã khớp FS, nhưng các điểm dưới đây ảnh hưởng trực tiếp số liệu gửi khách nên cần xác nhận lại.</p>
+  <div class="tbl"><table>
+    <tr><th style="width:4%">#</th><th style="width:22%">Trường</th><th style="width:12%">Rule hiện tại</th><th>Rủi ro</th><th style="width:26%">Câu hỏi / đề xuất</th></tr>
+    <tr><td>1</td><td>Batch ID, Batch Name, Ticket ID, SKU, Supplier…</td><td>SAME / SAME</td><td>Gộp theo Process, mỗi Agent làm batch khác nhau thì trên Public <b>để trống</b>. Đã thấy trên dev.</td><td>Khách có cần thấy các mã này không? Cần thì đổi sang CONCAT.</td></tr>
+    <tr><td>2</td><td>Hour Type, Work Type, Billing Process/Task</td><td>SAME / SAME</td><td>Khác nhau trong nhóm thì để trống → <b>mất thông tin tính tiền</b>.</td><td>FS đề xuất chặn khi lệch, hoặc đưa 3 trường vào tiêu chí gộp. Anh chưa test dev đã chặn chưa.</td></tr>
+    <tr><td>3</td><td>Total Hours Logged</td><td>SUM / SUM</td><td>Cộng cả <b>giờ sửa</b> (Rework) vào giờ báo khách.</td><td>Giờ sửa có tính tiền cho khách không?</td></tr>
+    <tr><td>4</td><td>Rework R1 / R2 / R3 Time (CE)</td><td>SUM / SUM</td><td>FS ghi đề xuất: dòng Internal để trống thì tự lấy giờ dòng sửa theo Round.</td><td>CE xác nhận cách lấy.</td></tr>
+    <tr><td>5</td><td>Description</td><td>SAME / SAME</td><td>Khác nhau thì ra "/".</td><td>Khách có dùng cột này không?</td></tr>
+    <tr><td>6</td><td>HC</td><td>SAME / COUNT</td><td>Theo Agent (Xometry): dòng Internal không có HC nên Public trống. Đã thấy trên dev.</td><td>Xometry có cần HC = 1 không?</td></tr>
+    <tr><td>7</td><td>Assignee, Working Shift, Flex Reason, Group / Project Flex, Technical Level, VNDLY Role, Agent Core Team, Pass QC 1st Round</td><td>SAME / BLANK</td><td>Gộp theo Process thì bỏ hết thông tin cá nhân.</td><td>Xác nhận không cần gửi khách.</td></tr>
+    <tr><td>8</td><td>Customer Code</td><td>SAME / SAME</td><td>Dev <b>chặn</b> khi trống ở cả dòng, Task và Project. FS 1.22 chưa có điều kiện này.</td><td>Bổ sung vào FS; nhắc PM khai Customer Code trên Project.</td></tr>
+    <tr><td>9</td><td>Date Report (tiêu chí gộp)</td><td>KEY / KEY</td><td>Gộp theo <b>ngày</b>.</td><td>Có cụm nào cần gộp theo tuần không?</td></tr>
+    <tr><td>10</td><td>Task ID (tiêu chí gộp)</td><td>KEY / KEY</td><td>Log trên Sub-task thì Public theo Sub-task, không gộp lên Task cha.</td><td>Public import hiện đang ở cấp nào để kiểm tra trùng khớp?</td></tr>
+  </table></div>
+</section>
+
+
+<!-- 14 -->
+<section id="trang-thai">
+  <div class="sec-h"><div class="num">14</div><h2>Bảng trạng thái tra nhanh</h2></div>
+  <p class="sec-sub">Mỗi đối tượng có bộ trạng thái riêng. Chọn tab để xem.</p>
+  <div class="tabs" role="tablist" data-g="stt">
+    <button class="on" data-t="s1">State</button><button data-t="s2">QA Status</button><button data-t="s3">Chain Status</button><button data-t="s4">Flex Employee</button><button data-t="s5">Flex Tenure</button>
+  </div>
+  <div class="tabp on" id="s1"><div class="tbl"><table>
+    <tr><th style="width:26%">State</th><th>Nghĩa là</th><th>Đi tiếp</th></tr>
+    <tr><td><span class="st k">Draft</span></td><td>Agent đang nhập, hoặc dòng bị trả về, hoặc dòng sửa mới sinh</td><td>Submitted, Cancelled</td></tr>
+    <tr><td><span class="st b">Submitted</span></td><td>Đã gửi QA, khoá với Agent, nằm trong To QA</td><td>QA Checked, Draft (Return)</td></tr>
+    <tr><td><span class="st">QA Checked</span></td><td>QA đã chấm, nằm trong To Confirm</td><td>Confirmed, Draft (TL Return)</td></tr>
+    <tr><td><span class="st g">Confirmed</span></td><td>Đã chốt, khoá toàn bộ, vào báo cáo</td><td>—</td></tr>
+    <tr><td><span class="st r">Cancelled</span></td><td>Huỷ khi còn Draft, Submitted hoặc QA Checked và chưa sinh dòng sửa. Không tính gì</td><td>—</td></tr>
+  </table></div></div>
+  <div class="tabp" id="s2"><div class="tbl"><table>
+    <tr><th style="width:26%">QA Status</th><th>Nghĩa là</th></tr>
+    <tr><td><span class="st k">Not Reviewed</span></td><td>Chưa chấm</td></tr>
+    <tr><td><span class="st g">Pass</span></td><td>Đạt, có thể vẫn có lỗi nhẹ</td></tr>
+    <tr><td><span class="st y">Rework Required</span></td><td>Phải sửa, đã sinh dòng sửa</td></tr>
+  </table></div></div>
+  <div class="tabp" id="s3"><div class="tbl"><table>
+    <tr><th style="width:26%">Chain Status</th><th>Nghĩa là</th></tr>
+    <tr><td><span class="st k">No Rework</span></td><td>Dòng gốc không bị trả sửa</td></tr>
+    <tr><td><span class="st y">In Rework</span></td><td>Đang có vòng sửa chưa Pass</td></tr>
+    <tr><td><span class="st g">Closed</span></td><td>Một vòng đã Pass, chuỗi kết thúc</td></tr>
+  </table></div></div>
+  <div class="tabp" id="s4"><div class="tbl"><table>
+    <tr><th style="width:26%">Status</th><th>Nghĩa là</th></tr>
+    <tr><td><span class="st k">Upcoming</span></td><td>Chưa tới Flex From</td></tr>
+    <tr><td><span class="st g">Active</span></td><td>Hôm nay nằm trong Flex From – To</td></tr>
+    <tr><td><span class="st r">Expired</span></td><td>Đã qua Flex To</td></tr>
+  </table></div></div>
+  <div class="tabp" id="s5"><div class="tbl"><table>
+    <tr><th style="width:26%">State</th><th>Nghĩa là</th></tr>
+    <tr><td><span class="st g">Active</span></td><td>Kỳ đang mở, đang cộng giờ FLEX</td></tr>
+    <tr><td><span class="st k">Closed</span></td><td>Đã Reset Level, có End Date và Reset Trigger</td></tr>
+  </table></div></div>
+</section>
+
+<!-- 15 -->
+<section id="hoi-dap">
+  <div class="sec-h"><div class="num">15</div><h2>Hỏi đáp nhanh</h2></div>
+  <p class="sec-sub">Những câu hay gặp khi mới dùng.</p>
+  <details><summary>Agent không thấy Task trong danh sách chọn?</summary><div>Kiểm tra Agent đã có tên trong <b>Employees</b> (hoặc Flex Employees còn hiệu lực tại Date Report) của Task chưa. Kiểm tra thêm cờ Use Project Tracker của Process: bật thì Task phải gắn đúng Process; tắt thì Task phải gắn cấp Project và để trống Process.</div></details>
+  <details><summary>Sao dòng của tôi không có Level?</summary><div>Process chưa được gán Level Set, hoặc Agent chưa có Current Project Assignment hiệu lực tại Date Report. Dòng FLEX lấy Level từ Flex Tenure của Process nhận; Process nhận chưa có Level Set thì Level để trống và không so Goal.</div></details>
+  <details><summary>QA mở dòng nhưng ô chọn lỗi báo "No records"?</summary><div>Process của dòng chưa khai danh sách lỗi ở tab Errors, hoặc không lỗi nào khớp Scope của công việc (Category, Task Type…), hoặc lỗi đã hết hiệu lực.</div></details>
+  <details><summary>Submit bị báo quá 8 giờ dù tôi làm thêm thật?</summary><div>Giảm giờ dòng hiện tại để tổng giờ thường trong ngày ≤ 8 h, rồi tạo dòng riêng cho phần thêm, chọn OT Category. Xem mục <a href="#log">Log &amp; Submit</a>.</div></details>
+  <details><summary>Giờ sai thì QA sửa luôn hay trả về?</summary><div>QA biết số đúng thì sửa trực tiếp và ghi QA Adjustment Reason. Không chắc thì Return to Agent. Cả hai đều không tính lỗi, không sinh Rework.</div></details>
+  <details><summary>Rework kéo dài 2 ngày thì log thế nào?</summary><div>Ngày đầu nhập giờ vào dòng sửa hệ thống tạo sẵn, Save. Ngày sau bấm Add Rework Line. Sửa xong hết mới Submit một lần; QA chấm một lần trên dòng ngày cuối.</div></details>
+  <details><summary>Lâu rồi Agent không FLEX, Level FLEX có tự về L1 không?</summary><div>Không. Chỉ khi Leader / Supervisor bấm Reset Level trên Flex Tenure và chọn Reset Trigger.</div></details>
+  <details><summary>Import QA Errors lần hai có bị cộng dồn lỗi không?</summary><div>Không. Danh sách lỗi của dòng được thay thế bằng dữ liệu trong file mới.</div></details>
+  <details><summary>Đổi rule rồi mà Public cũ không đổi?</summary><div>Đúng thiết kế. Rule chỉ áp dụng cho lần tạo sau. Muốn áp cho dữ liệu cũ: xoá dòng Public Draft rồi tạo lại từ Internal.</div></details>
+  <details><summary>Không tạo được Public Timesheet?</summary><div>Đọc popup Invalid Operation: hệ thống liệt kê đủ mọi lỗi. Hay gặp nhất: còn dòng cùng nhóm chưa Confirmed (bật filter Blocking Public để tìm), thiếu Customer Code trên Task / Project, dòng đã tạo Public trước đó. Xem bảng thông báo ở <a href="#public">mục 12</a>.</div></details>
+</section>
+
+<!-- 16 -->
+<section id="pending">
+  <div class="sec-h"><div class="num">16</div><h2>Điểm còn chờ chốt hoặc cần kiểm thử</h2></div>
+  <p class="sec-sub">Chưa nên cam kết với khách các điểm dưới đây trước khi xác nhận.</p>
+  <div class="tbl"><table>
+    <tr><th style="width:5%">#</th><th>Nội dung</th></tr>
+    <tr><td>1</td><td>Reset CORE Tenure theo Process hay toàn Project khi dùng By Project (V4).</td></tr>
+    <tr><td>2</td><td>Kế thừa thâm niên khi Agent quay lại Process sau thời gian gián đoạn.</td></tr>
+    <tr><td>3</td><td>Migration Counted From và Level History của dữ liệu cũ.</td></tr>
+    <tr><td>4</td><td>Có cộng OT Hours và Rework Hours vào FLEX Tenure không.</td></tr>
+    <tr><td>5</td><td>Quality Score theo kỳ: trọng số Qty Checked hay số lần chấm.</td></tr>
+    <tr><td>6</td><td>Xử lý nhiều Goal có cùng mức độ cụ thể.</td></tr>
+    <tr><td>7</td><td>Chống trùng khi cùng Task, Employee, Date Report nhưng khác OT / Rework.</td></tr>
+    <tr><td>8</td><td>Gom Public khi chuỗi Rework trải nhiều ngày; giờ Rework có báo khách không.</td></tr>
+    <tr><td>9</td><td>Kiểm thử quyền cho từng nút và Data Scope.</td></tr>
+    <tr><td>10</td><td><span class="st g">Đã xong 25/12</span> Đối soát Public Field Rules: dev 237 bản ghi khớp FS, 2 trường còn lại do hệ thống tự gán.</td></tr>
+    <tr><td>11</td><td>Dev chặn tạo Public khi thiếu Customer Code: chưa có trong FS 1.22, cần bổ sung.</td></tr>
+    <tr><td>12</td><td>Dòng Internal tạo mới lưu Description bằng tên Task dù đã nhập nội dung khác (gặp khi anh tạo dòng test). Cần thử lại trên giao diện trước khi kết luận là lỗi.</td></tr>
+    <tr><td>13</td><td>Đã test Internal → Public cả 2 kiểu trên dev. Chưa test: tách dòng OT, dòng Flex khi gộp theo Process, CE, phân quyền nút Create Public, xoá rồi tạo lại, Publish.</td></tr>
+    <tr><td>14</td><td>Các điểm rule cần chốt với CENNOS: xem bảng cuối <a href="#field-rules">mục 13</a>.</td></tr>
+  </table></div>
+</section>
+
+<footer>CENNOS · Hướng dẫn Internal Timesheet · Tổng hợp từ FS BM.WT.06 v1.2, tài liệu transfer 17/12/2026 và kiểm tra trực tiếp trên dev ngày 25/12/2026. Ví dụ và số liệu là minh hoạ; dữ liệu trên dev là dữ liệu thử.</footer>
+</main>
+</div>
+
+<style>
+footer{text-align:center;color:var(--ink3);font-size:13px;padding:10px 0 30px}
+.totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:12px;background:var(--b700);color:#fff;border:0;box-shadow:var(--shadow);font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:.2s}
+.totop.show{opacity:1;pointer-events:auto}
+.legend .lg td{background:var(--b50);font-weight:700;color:light-dark(var(--b800),#8fd3ea);font-size:13px}
+.rc,.rb{display:inline-block;border-radius:7px;padding:2px 8px;font:600 12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid transparent;white-space:nowrap}
+.rc{cursor:pointer;min-height:30px}
+.rc:focus-visible{outline:3px solid var(--b500);outline-offset:2px}
+.rc.k,.rb.k{background:light-dark(#edf1f3,#1d2b31);color:var(--ink2);border-color:var(--line)}
+.rc.g,.rb.g{background:var(--grn50);color:var(--grn)}
+.rc.b,.rb.b{background:var(--b100);color:light-dark(var(--b800),#bfe8f5)}
+.rc.p,.rb.p{background:var(--pur50);color:light-dark(#5b4a85,#c9b9ec)}
+.rc.y,.rb.y{background:var(--amb50);color:var(--amb)}
+.rc.r,.rb.r{background:var(--red50);color:var(--red)}
+.rc.on{outline:2px solid var(--b600);outline-offset:1px}
+.frbox{margin-bottom:12px}
+.calc label.chk{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;align-self:end}
+.calc label.chk input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--b600)}
+.frc{margin-top:12px;font-size:13.5px;color:var(--ink3)}
+.frc b{color:var(--ink)}
+.frt{max-height:640px;overflow:auto}
+.frt thead th{position:sticky;top:0;z-index:1}
+.frt td.diff{background:var(--amb50)}
+.frt .tn{display:block;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink3);overflow-wrap:anywhere}
+.frt .sys{font-size:12px;color:var(--amb)}
+.frt tr.empty td{text-align:center;color:var(--ink3);padding:22px}
+</style>
+<button class="totop" id="totop" aria-label="Lên đầu trang">↑</button>
+
+<script>
+{
+  const $=id=>document.getElementById(id);
+  const num=id=>{const v=parseFloat(($(id)||{}).value);return isFinite(v)?v:0};
+  const fmt=(n,d=2)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d,minimumFractionDigits:0});
+  const kpi=(label,val,main)=>`<div class="kpi${main?' main':''}"><span>${label}</span><b>${val}</b></div>`;
+
+  document.querySelectorAll('.tabs').forEach(g=>{
+    g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+      const ids=[...g.querySelectorAll('button')].map(x=>x.dataset.t);
+      g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+      ids.forEach(id=>{const p=$(id);if(p)p.classList.toggle('on',id===b.dataset.t)});
+    }));
+  });
+
+  function flex(){
+    const h=num('fxHours'),hpd=num('fxHpd')||8,dpw=parseFloat($('fxDpw').value),unit=$('fxUnit').value;
+    const wd=h/hpd,dpm=Math.round(dpw*30.4375/7*100)/100;
+    let out=kpi('Working Days',fmt(wd))+kpi('Ngày công / tháng',fmt(dpm));
+    out+=unit==='week'?kpi('Tenure (tuần)','Tuần '+(Math.floor(wd/6)+1),1):kpi('Tenure (tháng)',fmt(wd/dpm)+' tháng',1);
+    $('fxOut').innerHTML=out;
+  }
+  function qa(){
+    const q=num('qQty'),u=num('qUnit');let tot=0,ded=0;
+    for(const i of[1,2,3]){const c=num('qC'+i),s=num('qS'+i);tot+=c;ded+=c*s}
+    const score=Math.max(0,100-ded),er=q>0?u/q*100:0,warn=u>q?' (Qty Unit Error > Qty Checked)':'';
+    $('qOut').innerHTML=kpi('Total Errors',fmt(tot,0))+kpi('Total Deduction',fmt(ded))+kpi('Quality Score',fmt(score),1)+kpi('Error Rate'+warn,fmt(er)+'%')+kpi('Perfection Rate',fmt(100-er)+'%');
+  }
+  ['fxHours','fxHpd','fxDpw','fxUnit'].forEach(id=>$(id).addEventListener('input',flex));
+  ['qQty','qUnit','qS1','qC1','qS2','qC2','qS3','qC3'].forEach(id=>$(id).addEventListener('input',qa));
+  flex();qa();
+
+  const links=[...document.querySelectorAll('#toc a')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const tt=$('totop');
+  function onScroll(){
+    const y=window.scrollY+140;let cur=0;
+    secs.forEach((s,i)=>{if(s&&s.offsetTop<=y)cur=i});
+    links.forEach((a,i)=>a.classList.toggle('on',i===cur));
+    tt.classList.toggle('show',window.scrollY>600);
+  }
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  tt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+}
+</script>
+
+<script>
+{
+  const FR=[["Header","","System Status","status","SYSTEM","SYSTEM","= Draft. Sau đó Publish như Public hiện tại.",1],["Header","","Is Xometry","is_xometry","KEY","KEY","Theo Cluster của Process.",1],["Header","","Is Wayfair","is_wayfair","KEY","KEY","Theo Cluster của Process.",1],["Header","","Is Ce","is_ce","KEY","KEY","Theo Cluster của Process.",1],["Header","","Description","name","SAME","SAME","Khác nhau → \"/\".",1],["Header","","Is public timesheet?","is_public_timesheet","SYSTEM","SYSTEM","= True.",1],["Header","","Customer Code","customer_code","SAME","SAME","",1],["Header","","Assignee","assignee","SAME","BLANK","",1],["Header","","Agent Name","agent_name","AGENT","BLANK","Theo Agent: = Public Agent Name (char, readonly) trên dòng Internal → Agent Name (char). Mặc định = tên Employee.",1],["Header","","Process Name","process_id","KEY","KEY","",1],["Header","","Process ID","process_code","RECALC","RECALC","Related / tự tính theo Process, Project, Task của dòng Public.",1],["Header","","Project Name","project_id","KEY","KEY","",1],["Header","","Project ID","project_code","RECALC","RECALC","Related / tự tính theo Process, Project, Task của dòng Public.",1],["Header","","Cluster","cluster_id","RECALC","RECALC","Related / tự tính theo Process, Project, Task của dòng Public.",1],["Header","","Group","group_id","RECALC","RECALC","Related / tự tính theo Process, Project, Task của dòng Public.",1],["Header","","Statement Of Work","sow_id","RECALC","RECALC","Related / tự tính theo Process, Project, Task của dòng Public.",1],["Header","","Journey","journey_id","RECALC","RECALC","Related / tự tính theo Process, Project, Task của dòng Public.",1],["Header","","Date Report","date_report","KEY","KEY","",1],["Header","","Month","month_report","RECALC","RECALC","Tính lại từ ngày tương ứng trên dòng Public.",1],["Header","","Week","week_report","RECALC","RECALC","Tính lại từ ngày tương ứng trên dòng Public.",1],["Header","","Timesheet Code","code","SYSTEM","SYSTEM","Sinh mã theo quy tắc Public hiện hành (không dùng mã INT- của Internal).",1],["Header","","Public Timesheet Batch","public_batch","SYSTEM","SYSTEM","= mã lần bấm tạo, I2P-{YYYYMMDD}-{000} (VD I2P-20261105-001), cùng trường với mục 2. Dùng để lọc các dòng tạo cùng 01 lần.",0],["Header","","Qty. Completed","qty_completed","SUM","SUM","Chỉ cộng dòng Round 0 (Is Rework = ✗). Dòng sửa đóng góp 0.",1],["Header","","Total Hours Logged","total_hours_logged","SUM","SUM","Cộng mọi dòng trong nhóm, gồm giờ sửa (Rework / Rework-Fix).",1],["Header","","Total Hours Logged (Mins)","total_hours_logged_mins","RECALC","RECALC","= Total Hours Logged × 60.",1],["Header","","Actual Productivity","actual_productivity","RECALC","RECALC","Công thức theo Productivity Calculation Type (giống Internal 2.3).",1],["Header","","Unit","unit_id","TASK","TASK","Lấy theo Task (cùng Task nên giống nhau trong nhóm).",1],["Header","","OT Category","ot_category_id","KEY","KEY","Giờ thường và từng loại OT là 02 nhóm khác nhau.",1],["Header","","Task ID","task_id","KEY","KEY","",1],["Header","","Task Name","task_name","RECALC","RECALC","Related / tự tính theo Process, Project, Task của dòng Public.",1],["Header","","Status","stage_id","TASK","TASK","Trạng thái hiện tại của Task lúc tạo.",1],["Header","","Project Stage","project_stage","TASK","TASK","Trạng thái hiện tại của Task lúc tạo.",1],["Header","","Languages","language_ids","SAME","UNION","o2m: tạo bản ghi mới trên dòng Public, không dùng lại bản ghi của Internal.",1],["General Info","Task Information","Productivity Unit","productivity_unit_id","TASK","TASK","Lấy theo Task (cùng Task nên giống nhau trong nhóm).",1],["General Info","Task Information","Task Type","task_type_id","TASK","TASK","Lấy theo Task (cùng Task nên giống nhau trong nhóm).",1],["General Info","Task Information","Working Shift","working_shift_id","SAME","BLANK","Thuộc về từng Agent.",1],["General Info","Task Information","Category","category_id","TASK","TASK","Lấy theo Task (cùng Task nên giống nhau trong nhóm).",1],["General Info","Task Information","Assigned By","assigned_by","SAME","SAME","",1],["General Info","Task Information","Assigned Date","assigned_date","MIN","MIN","Ngày sớm nhất trong nhóm.",1],["General Info","Task Information","Week Assigned","week_assigned","RECALC","RECALC","Tính lại từ ngày tương ứng trên dòng Public.",1],["General Info","Task Information","Completed Date","completed_date","MAX","MAX","Ngày muộn nhất trong nhóm.",1],["General Info","Task Information","Date Submitted","date_submitted","MAX","MAX","Ngày muộn nhất trong nhóm.",1],["General Info","Task Information","Month Completed","month_completed","RECALC","RECALC","Tính lại từ ngày tương ứng trên dòng Public.",1],["General Info","Ticket & Batch","Batch ID","batch_id","SAME","SAME","",1],["General Info","Ticket & Batch","Batch Name","batch_name","SAME","SAME","",1],["General Info","Ticket & Batch","Ticket ID","ticket_id","SAME","SAME","",1],["General Info","Ticket & Batch","Ticket Name","ticket_name","SAME","SAME","",1],["General Info","Ticket & Batch","Ticket Type","ticket_type","SAME","SAME","",1],["General Info","Ticket & Batch","Catalog","catalog","SAME","SAME","",1],["General Info","Ticket & Batch","SKU","sku","SAME","SAME","",1],["General Info","Supplier Info","Supplier ID","supplier_id","SAME","SAME","",1],["General Info","Supplier Info","Supplier Name","supplier_name","SAME","SAME","",1],["General Info","Transaction Metrics","Actual Quality","actual_quality","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["General Info","Transaction Metrics","Actual TAT","actual_tat","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["General Info","Transaction Metrics","TAT Goal","tat_goal","SAME","SAME","Mục tiêu / đơn giá: không cộng. Khác nhau → để trống.",1],["General Info","Transaction Metrics","TAT UoM","tat_uom","SAME","SAME","",1],["General Info","Transaction Metrics","HC","hc","SAME","COUNT","Theo Process: = số Employee khác nhau trong nhóm.",1],["General Info","Transaction Metrics","Backlog EOD (Number of Orders Remaining EOD)","backlog_eod_number_of_orders_remaining_eod","LAST","LAST","Số tồn cuối ngày: lấy dòng có ID lớn nhất, không cộng.",1],["General Info","Quantities & Rounds","Qty. Assigned","qty_assigned","SUM","SUM","",1],["General Info","Quantities & Rounds","Qty. On Hold","qty_on_hold","SUM","SUM","",1],["General Info","Quantities & Rounds","Qty. Skipped","qty_skipped","SUM","SUM","",1],["General Info","Quantities & Rounds","Total of Images","total_of_images","SUM","SUM","",1],["General Info","Quantities & Rounds","Total of SKUs","total_of_skus","SUM","SUM","",1],["General Info","Quantities & Rounds","Round 1 Time (mins)","round_1_time_mins","SUM","SUM","",1],["General Info","Quantities & Rounds","Round 2 Time (mins)","round_2_time_mins","SUM","SUM","",1],["General Info","Quantities & Rounds","Round 2+ Time (mins)","round_2plus_time_mins","SUM","SUM","",1],["General Info","Notes","General Notes","notes","CONCAT","CONCAT","Nối các giá trị khác nhau, cách \"; \", bỏ trùng và bỏ \"/\".",1],["General Info","Notes","OT Notes","ot_notes","CONCAT","CONCAT","Nối các giá trị khác nhau, cách \"; \", bỏ trùng và bỏ \"/\".",1],["Xometry","Xometry Process","Flexing Reason Codes","flexing_reason_id","SAME","BLANK","Theo Process: giờ Flex dồn vào Flex-in Hours / Flex-in qty.",1],["Xometry","Xometry Process","Group Flex-In","group_flex_in_id","SAME","BLANK","Theo Process: giờ Flex dồn vào Flex-in Hours / Flex-in qty.",1],["Xometry","Xometry Process","Group Flex-Out","group_flex_out_id","SAME","BLANK","Theo Process: giờ Flex dồn vào Flex-in Hours / Flex-in qty.",1],["Xometry","Xometry Process","Project Flex-In","project_flex_in_id","SAME","BLANK","Theo Process: giờ Flex dồn vào Flex-in Hours / Flex-in qty.",1],["Xometry","Xometry Process","Project Flex-Out","project_flex_out_id","SAME","BLANK","Theo Process: giờ Flex dồn vào Flex-in Hours / Flex-in qty.",1],["Xometry","Xometry Process","Technical Level","technical_level_id","SAME","BLANK","Thuộc về từng Agent.",1],["Xometry","Tracking & Company","1st Full Delivery Week","first_full_delivery_week","SAME","SAME","",1],["Xometry","Tracking & Company","Asana URL","asana_url","SAME","SAME","",1],["Xometry","Tracking & Company","Assignment Code","assignment_code","SAME","SAME","",1],["Xometry","Tracking & Company","Company ID","company_id_char","SAME","SAME","",1],["Xometry","Tracking & Company","Company Name","company_name","SAME","SAME","",1],["Xometry","Tracking & Company","POD","pod","SAME","SAME","",1],["Xometry","Tracking & Company","Quality Unit","quality_unit","SAME","SAME","",1],["Xometry","Tracking & Company","Disposition","x_disposition","SAME","SAME","",1],["Xometry","Tracking & Company","Agent Core Team","x_agent_core_team","SAME","BLANK","Thuộc về từng Agent.",1],["Xometry","Tracking & Company","Pass QC 1st Round?","pass_qc_1st_round","SAME","BLANK","",1],["Xometry","Financials & Performance","Amount ($)","amount_usd","RECALC","RECALC","= Billed QTY (hours) × Hour Rate nếu có Hour Rate; không có → SUM.",1],["Xometry","Financials & Performance","Billed QTY (hours)","billed_qty_hours","SUM","SUM","",1],["Xometry","Financials & Performance","Hour Rate (USD per Hour)","hour_rate_usd_per_hour","SAME","SAME","Mục tiêu / đơn giá: không cộng. Khác nhau → để trống.",1],["Xometry","Financials & Performance","Standard Hours","standard_hours","SUM","SUM","",1],["Xometry","Financials & Performance","Phone Call Completed","phone_call_completed","SUM","SUM","",1],["Xometry","Financials & Performance","Quality Goal","quality_goal","SAME","SAME","Mục tiêu / đơn giá: không cộng. Khác nhau → để trống.",1],["Xometry","Financials & Performance","TAT w/o Hold/ Rework","tat_without_hold_rework","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["Xometry","Financials & Performance","TAT wt Hold/ Rework","tat_with_hold_rework","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["Xometry","Financials & Performance","TAT wt Rework & w/o Hold","tat_with_rework_without_hold","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["Xometry","Financials & Performance","Total Heading Completed","total_heading_completed","SUM","SUM","",1],["Xometry","Financials & Performance","Total Heading Completed by Account","total_heading_completed_by_account","SUM","SUM","",1],["Xometry","Financials & Performance","Total Headings Errors","total_headings_errors","SUM","SUM","",1],["Xometry","Financials & Performance","Total Number of Errors","total_number_of_errors","SUM","SUM","",1],["Xometry","Financials & Performance","Total PDM Errors","total_pdm_errors","SUM","SUM","",1],["Wayfair","Wayfair Classification","Hour Type","hour_type_id","SAME","SAME","",1],["Wayfair","Wayfair Classification","Sub Journey","sub_journey_id","TASK","TASK","Lấy theo Task (cùng Task nên giống nhau trong nhóm).",1],["Wayfair","Wayfair Classification","VNDLY Role","vndly_role_id","SAME","BLANK","Thuộc về từng Agent.",1],["Wayfair","Wayfair Classification","Date Received","date_received","MIN","MIN","Ngày sớm nhất trong nhóm.",1],["Wayfair","Wayfair Classification","Time & Date Received","time_and_date_received","MIN","MIN","Ngày sớm nhất trong nhóm.",1],["Wayfair","Wayfair Classification","Time & Date Completed","time_and_date_completed","MAX","MAX","Ngày muộn nhất trong nhóm.",1],["Wayfair","Wayfair Classification","Time (Minute)","time_minute","SUM","SUM","",1],["Wayfair","Wayfair Classification","Bulk Classification","bulk_classification","SAME","SAME","",1],["Wayfair","Wayfair Classification","Prioritization Order","prioritization_order","SAME","SAME","",1],["Wayfair","Wayfair Classification","Ticket Sizes","ticket_sizes","SAME","SAME","",1],["Wayfair","Wayfair Classification","Work Type","work_type","SAME","SAME","",1],["Wayfair","Wayfair Classification","Task Key","task_key","SAME","SAME","",1],["Wayfair","Wayfair Classification","Class Name","class_name","SAME","SAME","",1],["Wayfair","Wayfair Classification","ClID","clid","SAME","SAME","",1],["Wayfair","Wayfair Classification","Qty. Shopping Page","qty_shopping_page","SUM","SUM","",1],["CE","Round 0","Round 0 Time (mins)","round_0_time_mins","SUM","SUM","TRÙNG dòng 180 (round_0_time_mins) – bỏ dòng này, xem mục 10 #8.",1],["Wayfair","Product & Task","Billing Process/Task","billing_process_id","SAME","SAME","",1],["Wayfair","Product & Task","Brand","brand","SAME","SAME","",1],["Wayfair","Product & Task","Contingency","contingency","SAME","SAME","",1],["Wayfair","Product & Task","Customer Request Type","customer_request_type","SAME","SAME","",1],["Wayfair","Product & Task","Detailed Stage","detailed_stage","SAME","SAME","",1],["Wayfair","Product & Task","File Name","file_name","SAME","SAME","",1],["Wayfair","Product & Task","Filters","filters","SAME","SAME","",1],["Wayfair","Product & Task","Flex-in team","flex_in_team","SAME","CONCAT","",1],["Wayfair","Product & Task","MaID","maid","SAME","SAME","",1],["Wayfair","Product & Task","Manufacturer Name","manufacturer_name","SAME","SAME","",1],["Wayfair","Product & Task","MPID","mpid","SAME","SAME","",1],["Wayfair","Product & Task","Product Type","product_type","SAME","SAME","",1],["Wayfair","Product & Task","PWL Batch ID","pwl_batch_id","SAME","SAME","",1],["Wayfair","Product & Task","PWL Request ID","pwl_request_id","SAME","SAME","",1],["Wayfair","Product & Task","Request ID","request_id","SAME","SAME","",1],["Wayfair","Product & Task","Resubmission Type","resubmission_type","SAME","SAME","",1],["Wayfair","Product & Task","Sub Task Type","sub_task_type","SAME","SAME","",1],["Wayfair","Product & Task","Subject Email","clname_subject_email","SAME","SAME","",1],["Wayfair","Product & Task","Supplier Marketing Category","supplier_marketing_category","SAME","SAME","",1],["Wayfair","Product & Task","Supplier Part Id","supplier_part_id","SAME","SAME","",1],["Wayfair","Product & Task","Supplier Part Number","supplier_part_number","SAME","SAME","",1],["Wayfair","Product & Task","Team Source","team_source","SAME","SAME","",1],["Wayfair","Product & Task","Throughput Unit","throughput_unit","SAME","SAME","",1],["Wayfair","Product & Task","VNDLY Month","vndly_month","RECALC","RECALC","Tính lại từ ngày tương ứng trên dòng Public.",1],["Wayfair","Product & Task","VNDLY Week","vndly_timesheet_week","RECALC","RECALC","Tính lại từ ngày tương ứng trên dòng Public.",1],["Wayfair","Product & Task","Year","year","RECALC","RECALC","Tính lại từ ngày tương ứng trên dòng Public.",1],["Wayfair","Product & Task","Quarter","quarter_completed","RECALC","RECALC","Tính lại từ ngày tương ứng trên dòng Public.",1],["Wayfair","Dates","Date Entered","date_entered","MIN","MIN","Ngày sớm nhất trong nhóm.",1],["Wayfair","Dates","Date Start on Hold","date_start_on_hold","MIN","MIN","Ngày sớm nhất trong nhóm.",1],["Wayfair","Dates","DateSupplierSubmitted","datesuppliersubmitted","MAX","MAX","Ngày muộn nhất trong nhóm.",1],["Wayfair","Quantities & Rates","Approved Image Count","approved_image_count","SUM","SUM","",1],["Wayfair","Quantities & Rates","Class Count","class_count","SUM","SUM","",1],["Wayfair","Quantities & Rates","Closed/Rerouted","closed_rerouted","SUM","SUM","",1],["Wayfair","Quantities & Rates","Custom Field (SSAT Rating)","custom_field_ssat_rating","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["Wayfair","Quantities & Rates","Exact Match Rate (%)","exact_match_rate_percentage","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["Wayfair","Quantities & Rates","Flex-in qty.","flex_in_qty","SUM","FLEX","Theo Process: = SUM Qty. Completed của các dòng Is Flex = ✓ (Round 0).",1],["Wayfair","Quantities & Rates","Holds To Be Placed/removal","holds_to_be_placed_removal","SUM","SUM","",1],["Wayfair","Quantities & Rates","Productivity Goal","productivity_goal","SAME","SAME","Mục tiêu / đơn giá: không cộng. Khác nhau → để trống.",1],["Wayfair","Quantities & Rates","Qty on LP (Tanggerine)","qty_on_lp_tanggerine","SUM","SUM","",1],["Wayfair","Quantities & Rates","Qty. Cloned","qty_cloned","SUM","SUM","",1],["Wayfair","Quantities & Rates","Qty. Follow up ticket","qty_follow_up_ticket","SUM","SUM","",1],["Wayfair","Quantities & Rates","Qty. New ticket","qty_new_ticket","SUM","SUM","",1],["Wayfair","Quantities & Rates","Qty. Not Started","qty_not_started","SUM","SUM","",1],["Wayfair","Quantities & Rates","Qty. Pending","qty_pending","SUM","SUM","",1],["Wayfair","Quantities & Rates","Rejected Image Count","rejected_image_count","SUM","SUM","",1],["Wayfair","Quantities & Rates","The total of Part Numbers","the_total_of_part_numbers","SUM","SUM","",1],["Wayfair","Quantities & Rates","Ticked Checkboxes","ticked_checkboxes","SUM","SUM","",1],["Wayfair","Quantities & Rates","Total Failed Products","total_failed_products","SUM","SUM","",1],["Wayfair","Quantities & Rates","Total Match Rate (%)","total_match_rate_percentage","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["Wayfair","Quantities & Rates","Total of SKUs (First Round QA)","total_of_skus_first_round_qa","SUM","SUM","",1],["Wayfair","Quantities & Rates","Total Page Review","total_page_review","SUM","SUM","",1],["Wayfair","Quantities & Rates","Total Template Uploaded","total_template_uploaded","SUM","SUM","",1],["Wayfair","Quantities & Rates","Worked On","worked_on","SUM","SUM","",1],["Wayfair","Hours, Productivity","Actual TAT exclude doubts","actual_tat_exclude_doubts","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["Wayfair","Hours, Productivity","Actual TAT Include Doubts","actual_tat_include_doubts","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["Wayfair","Hours, Productivity","Actual TAT Include Doubts (Hr)","actual_tat_include_doubts_hr","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["Wayfair","Hours, Productivity","Actual TAT Exclude Doubts (Hr)","actual_tat_exclude_doubts_hr","WAVG","WAVG","Tỷ lệ / TAT không cộng: bình quân gia quyền theo Qty. Completed (Qty = 0 → bình quân thường).",1],["Wayfair","Hours, Productivity","Angle Tagging (h)","angle_tagging_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Check Active Primary Images (h)","check_active_primary_images_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Check Image Tagging (h)","check_image_tagging_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Check Low Quality Images (h)","check_low_quality_images_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Day-shift Premium Weekend Hours","day_shift_premium_weekend_hours","SUM","SUM","",1],["Wayfair","Hours, Productivity","Download Lead Image (h)","download_lead_image_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Download Swatch (h)","download_swatch_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Flex-in Hours","flex_in_hours","SUM","FLEX","Theo Process: = SUM Total Hours Logged của các dòng Is Flex = ✓.",1],["Wayfair","Hours, Productivity","Hours of Curation (h)","hours_of_curation_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Hours of First Round QA (h)","hours_of_first_round_qa_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Image Counting (h)","image_counting_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Image Scraping (h)","image_scraping_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Photoshop (h)","photoshop_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Resubmission Hours","resubmission_hours","SUM","SUM","",1],["Wayfair","Hours, Productivity","Shopping Time","shopping_time","SUM","SUM","",1],["Wayfair","Hours, Productivity","Tag/asso Image (h)","tag_asso_image_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Upload Image (h)","upload_image_h","SUM","SUM","",1],["Wayfair","Hours, Productivity","Waiting Days","waiting_days","MAX","MAX","",1],["Wayfair","Hours, Productivity","Action Productivity","action_productivity","RECALC","RECALC","Tính lại sau khi cộng, theo công thức đang dùng trên Public.",1],["Wayfair","Hours, Productivity","Actual Productivity/Productivity Goal","actual_productivity_goal_ratio","RECALC","RECALC","Tính lại sau khi cộng, theo công thức đang dùng trên Public.",1],["Wayfair","Hours, Productivity","Actual Throughput","actual_throughput","RECALC","RECALC","Tính lại sau khi cộng, theo công thức đang dùng trên Public.",1],["Wayfair","Hours, Productivity","Shopping Productivity","shopping_productivity","RECALC","RECALC","Tính lại sau khi cộng, theo công thức đang dùng trên Public.",1],["Wayfair","Rejection Reasons","Association Rejection Reasons","association_rejection_reasons","CONCAT","CONCAT","Nối các giá trị khác nhau, cách \"; \", bỏ trùng và bỏ \"/\".",1],["Wayfair","Rejection Reasons","Image Rejection Reasons","image_rejection_reasons","CONCAT","CONCAT","Nối các giá trị khác nhau, cách \"; \", bỏ trùng và bỏ \"/\".",1],["CE","CE Information","Platform","platform_id","TASK","TASK","Lấy theo Task (cùng Task nên giống nhau trong nhóm).",1],["CE","CE Information","Sub Category","sub_category_id","TASK","TASK","Lấy theo Task (cùng Task nên giống nhau trong nhóm).",1],["CE","CE Information","Assignment Name","assignment_name","SAME","SAME","",1],["CE","CE Information","Carrier Name","carrier_name","SAME","SAME","",1],["CE","CE Information","Progress Stage","progress_stage","SAME","SAME","",1],["CE","CE Information","Month Assigned","month_assigned","RECALC","RECALC","Tính lại từ ngày tương ứng trên dòng Public.",1],["CE","CE Information","Date Started","date_started","MIN","MIN","Ngày sớm nhất trong nhóm.",1],["CE","CE Information","Est. Hours Remaining","est_hours_remaining","LAST","LAST","Giá trị của dòng Internal có ID lớn nhất trong nhóm.",1],["CE","CE Information","Upgrade Date","upgrade_date","MAX","MAX","Ngày muộn nhất trong nhóm.",1],["CE","CE Information","Sub Process Name","sub_process_id","TASK","TASK","Lấy theo Task (cùng Task nên giống nhau trong nhóm).",1],["CE","CE Information","Site","site","SAME","SAME","",1],["CE","CE Information","Website/Link","website_link","SAME","SAME","",1],["CE","CE Information","Listings","listings","SAME","SAME","",1],["CE","CE Metrics & QA","No. of Invoice","no_of_invoice","SUM","SUM","",1],["CE","CE Metrics & QA","No. of PO Closed","no_of_po_closed","SUM","SUM","",1],["CE","CE Metrics & QA","No. of PO Reviewed","no_of_po_reviewed","SUM","SUM","",1],["CE","CE Metrics & QA","No. of Ticket","no_of_ticket","SUM","SUM","",1],["CE","CE Metrics & QA","Qty. Fail","qty_fail","SUM","SUM","",1],["CE","CE Metrics & QA","Qty. Pass","qty_pass","SUM","SUM","",1],["CE","CE Metrics & QA","Total of Product","total_of_product","SUM","SUM","",1],["CE","CE Metrics & QA","Total Bullets","total_bullets","SUM","SUM","",1],["CE","CE Metrics & QA","Total Sentences","total_sentences","SUM","SUM","",1],["CE","CE Metrics & QA","Video Length","video_length","SUM","SUM","",1],["CE","CE Metrics & QA","Option Tray Consistency (h)","option_tray_consistency_h","SUM","SUM","",1],["CE","1st Round","1st Editing Time (mins)","first_editing_time_mins","SUM","SUM","",1],["CE","1st Round","1st Render Time (mins)","first_render_time_mins","SUM","SUM","",1],["CE","1st Round","1st Editing Total Time (hours)","first_editing_total_time_hours","SUM","SUM","",1],["CE","Rework R1","Rework R1 Time (mins)","rework_r1_time_mins","SUM","SUM","",1],["CE","Rework R1","Rework R1 Render Time (mins)","rework_r1_render_time_mins","SUM","SUM","",1],["CE","Rework R1","Rework R1 Total Time (hours)","rework_r1_total_time_hours","SUM","SUM","Đề xuất (cần xác nhận): nếu dòng Internal để trống, lấy SUM giờ các dòng sửa Round 1 / 2 / ≥3 trong nhóm.",1],["CE","Rework R2","Rework R2 Time (mins)","rework_r2_time_mins","SUM","SUM","",1],["CE","Rework R2","Rework R2 Render Time (mins)","rework_r2_render_time_mins","SUM","SUM","",1],["CE","Rework R2","Rework R2 Total Time (hours)","rework_r2_total_time_hours","SUM","SUM","Đề xuất (cần xác nhận): nếu dòng Internal để trống, lấy SUM giờ các dòng sửa Round 1 / 2 / ≥3 trong nhóm.",1],["CE","Rework R3","Rework R3 Time (mins)","rework_r3_time_mins","SUM","SUM","",1],["CE","Rework R3","Rework R3 Render Time (mins)","rework_r3_render_time_mins","SUM","SUM","",1],["CE","Rework R3","Rework R3 Total Time (hours)","rework_r3_total_time_hours","SUM","SUM","Đề xuất (cần xác nhận): nếu dòng Internal để trống, lấy SUM giờ các dòng sửa Round 1 / 2 / ≥3 trong nhóm.",1],["CE","Action Taken","Action Taken","action_taken","CONCAT","CONCAT","Nối các giá trị khác nhau, cách \"; \", bỏ trùng và bỏ \"/\".",1],["Header","Field chuẩn (13/11)","Source","public_source","SYSTEM","SYSTEM","= From Internal. Dòng import giữ Import (mục 2).",0],["Header","Field chuẩn (13/11)","Date","date","KEY","KEY","Field chuẩn của account.analytic.line (bắt buộc) = Date Report của nhóm.",1],["Header","Field chuẩn (13/11)","Employee","employee_id","SYSTEM","SYSTEM","= Employee của user bấm tạo (giống dòng Public import). KHÔNG lấy Employee của Agent: tên Agent đi qua Agent Name. Dev đối chiếu 01 dòng import trên dev trước khi code.",1],["Header","Field chuẩn (13/11)","Quantity (Hours)","unit_amount","SYSTEM","SYSTEM","= 0: giờ đã nằm ở dòng Internal, ghi lại sẽ đếm 02 lần trong báo cáo Timesheet chuẩn. Giờ báo khách nằm ở Total Hours Logged.",1],["Header","Field chuẩn (13/11)","Analytic Account","account_id","RECALC","RECALC","= Analytic Account của Project (như dòng import).",1],["Header","Field chuẩn (13/11)","User","user_id","SYSTEM","SYSTEM","= user bấm Create Public Timesheet.",1],["Header","Field chuẩn (13/11)","Company","company_id","RECALC","RECALC","= Company của Process / Project.",1]];
+  const $=id=>document.getElementById(id);
+  const cls={KEY:'k',TASK:'k',RECALC:'k',SYSTEM:'k',SUM:'g',COUNT:'g',FLEX:'g',SAME:'b',MIN:'b',MAX:'b',LAST:'b',CONCAT:'p',UNION:'p',WAVG:'p',AGENT:'y',BLANK:'r'};
+  const order=Object.keys(cls);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+  const q=$('frQ'),r=$('frR'),t=$('frT'),d=$('frD'),B=$('frB'),C=$('frC');
+  if(q&&B){
+    order.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;r.appendChild(o)});
+    [...new Set(FR.map(x=>x[0]))].forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;t.appendChild(o)});
+    const badge=k=>`<span class="rb ${cls[k]||'k'}">${esc(k)}</span>`;
+    const render=()=>{
+      const qq=fold(q.value.trim()),rr=r.value,tt=t.value,dd=d.checked;
+      const rows=FR.filter(x=>(!qq||fold(x[2]+' '+x[3]+' '+x[6]+' '+x[1]).includes(qq))&&(!rr||x[4]===rr||x[5]===rr)&&(!tt||x[0]===tt)&&(!dd||x[4]!==x[5]));
+      B.innerHTML=rows.length?rows.map(x=>{const df=x[4]!==x[5];return `<tr><td>${esc(x[0])}${x[1]?'<br><span class="mini">'+esc(x[1])+'</span>':''}</td><td><b>${esc(x[2])}</b><span class="tn">${esc(x[3])}</span>${x[7]?'':'<span class="sys">Hệ thống tự gán, không có bản ghi rule</span>'}</td><td${df?' class="diff"':''}>${badge(x[4])}</td><td${df?' class="diff"':''}>${badge(x[5])}</td><td>${esc(x[6])}</td></tr>`}).join(''):'<tr class="empty"><td colspan="5">Không có trường nào khớp bộ lọc.</td></tr>';
+      C.innerHTML=`Đang hiện <b>${rows.length}</b> / ${FR.length} trường`+(rows.length&&(rr||dd)?` · ô vàng: 2 cách gộp dùng mã khác nhau`:'');
+      document.querySelectorAll('.rc').forEach(b=>b.classList.toggle('on',b.dataset.r===rr));
+    };
+    [q,r,t,d].forEach(e=>{e.addEventListener('input',render);e.addEventListener('change',render)});
+    document.querySelectorAll('.rc').forEach(b=>b.addEventListener('click',()=>{r.value=r.value===b.dataset.r?'':b.dataset.r;render();(document.querySelector('.frbox')||B).scrollIntoView({behavior:'smooth',block:'start'})}));
+    render();
+  }
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
