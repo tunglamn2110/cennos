@@ -211,7 +211,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
     <div class="s"><div class="i">4</div><b>QA chấm</b><span>Ghi lỗi, Pass hoặc Rework</span></div>
     <div class="s"><div class="i">5</div><b>Rework</b><span>Sửa theo vòng R1, R2…</span></div>
     <div class="s"><div class="i">6</div><b>Confirm</b><span>Chốt và khoá dữ liệu</span></div>
-    <div class="s"><div class="i">7</div><b>Báo cáo &amp; Public</b><span>Năng suất, chất lượng, gửi khách</span></div>
+    <div class="s"><div class="i">7</div><b>Báo cáo &amp; Public</b><span>Năng suất, chất lượng; Public khi cần</span></div>
   </div>
 
   <h3>Cấu trúc tổ chức: Process là trung tâm</h3>
@@ -221,11 +221,11 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
       <div style="--d:1"><b>Group</b></div>
       <div style="--d:2"><b>Project</b></div>
       <div style="--d:3"><b>Process</b></div>
-      <div style="--d:4">Nhân sự CORE · Level Set</div>
+      <div style="--d:4">Nhân sự CORE · Level Set (gán từ master chung)</div>
       <div style="--d:4">Errors · Goal Speed · Goal Quality</div>
     </div>
     <div>
-      <p>Mọi cấu hình đánh giá (Level, lỗi, chỉ tiêu tốc độ, chỉ tiêu chất lượng) đều khai trên <b>Process</b>. Agent log ở Process nào thì hệ thống lấy bộ cấu hình của Process đó để chấm.</p>
+      <p><b>Level Set</b> là bộ master chung, khai một lần rồi gán cho một hoặc nhiều Process. <b>Errors, Goal Speed, Goal Quality</b> khai trên từng Process. Agent log ở Process nào thì hệ thống lấy Level Set và bộ cấu hình của Process đó để chấm (kể cả Agent FLEX sang làm Task ngoài Home Process: tính theo Process đang FLEX, không theo Home Process).</p>
       <p>Ba cụm Xometry, Wayfair, CE có trường nghiệp vụ riêng nhưng dùng <b>chung một luồng</b> Internal Timesheet, QA và Rework. Khác biệt nằm ở cấu hình Process, không viết logic riêng theo cụm.</p>
     </div>
   </div>
@@ -233,8 +233,8 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
   <div class="callout info"><b>Bốn khái niệm dễ nhầm</b>
     <ul>
       <li><b>Một dòng Internal Timesheet</b> = 1 Employee × 1 Date Report × 1 Task. Cùng người, cùng ngày, cùng Task vẫn có thể có nhiều dòng (log nhiều lần, OT, Rework).</li>
-      <li><b>Internal và Public</b> dùng chung bảng <code>account.analytic.line</code>. Internal là giờ thực tế từng người; Public là số liệu báo khách, được tạo từ Internal đã Confirm.</li>
-      <li><b>Task ID và Task Definition</b>: Task ID là công việc thực tế (WF001, WF002). Task Definition là loại công việc chuẩn (Image Processing) để khai Goal và lỗi một lần dùng cho nhiều Task.</li>
+      <li><b>Internal và Public</b> dùng chung bảng <code>account.analytic.line</code>. Internal là giờ thực tế từng người; Public là số liệu báo khách, <b>có thể</b> được tạo từ Internal đã Confirm. Hiện Xometry có nhu cầu tạo; Wayfair và CE chưa có nhu cầu nhưng hệ thống đã build sẵn.</li>
+      <li><b>Task ID và Task Definition</b>: Task ID là công việc thực tế, sinh liên tục theo đơn của khách (WF001 Photoshop ảnh sofa, WF002 Photoshop ảnh bàn…). Task Definition gom các Task cùng bản chất về một loại chuẩn (Photoshop), để khai lỗi và Goal <b>một lần</b> thay vì Add a line lại cho từng Task. Xem <a href="#md-taskdef">giải thích chi tiết</a>.</li>
       <li><b>CORE và FLEX</b>: CORE là người được phân công chính thức vào Process. FLEX là người được Process khác mượn sang, log giờ tại Process nhận.</li>
     </ul>
   </div>
@@ -260,7 +260,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
 <!-- 3 -->
 <section id="menu">
   <div class="sec-h"><div class="num">3</div><h2>Danh sách chức năng Internal Timesheet</h2></div>
-  <p class="sec-sub">Anh quét trực tiếp trên dev (dev-cennos.vdx.vn) ngày 25/12/2026: menu, nút, bộ lọc và wizard. Tên dưới đây là tên đúng trên hệ thống.</p>
+  <p class="sec-sub">Quét trực tiếp trên dev (dev-cennos.vdx.vn) ngày 25/12/2026: menu, nút, bộ lọc và wizard. Tên dưới đây là tên đúng trên hệ thống.</p>
 
   <h3>A. Menu Timesheets › Internal Timesheets</h3>
   <div class="tbl"><table>
@@ -270,7 +270,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
     <tr><td>3</td><td><span class="path">My Rework To Do</span></td><td>Dòng sửa đang giao cho mình, nhập giờ sửa rồi Submit.</td><td>Agent được giao sửa</td><td>Is Rework, Draft, của mình</td></tr>
     <tr><td>4</td><td><span class="path">To QA</span></td><td>Hàng chờ QA chấm.</td><td>QA</td><td>Submitted và sẵn sàng chấm</td></tr>
     <tr><td>5</td><td><span class="path">To Confirm</span></td><td>Dòng QA đã chấm, chờ chốt.</td><td>QA, TL</td><td>QA Checked</td></tr>
-    <tr><td>6</td><td><span class="path">Import QA Errors</span></td><td>Wizard import lỗi QA hàng loạt bằng Excel (mục <a href="#qa">8</a>).</td><td>QA</td><td>—</td></tr>
+    <tr><td>6</td><td><span class="path">Import QA Errors</span></td><td>Import lỗi QA hàng loạt theo <b>form Excel mẫu VDX gửi</b>, tải form bằng nút Download Template trong wizard (mục <a href="#qa">8</a>).</td><td>QA</td><td>—</td></tr>
     <tr><td>7</td><td><span class="path">My Productivity &amp; Quality</span></td><td>Năng suất, chất lượng của chính mình.</td><td>Agent</td><td>Của mình</td></tr>
     <tr><td>8</td><td><span class="path">Agent Work History</span></td><td>Lịch sử làm việc CORE / FLEX theo Process.</td><td>TL trở lên</td><td>—</td></tr>
     <tr><td>9</td><td><span class="path">Agent Level (Month)</span> · <span class="path">Agent Level (Week)</span></td><td>Khai Level Set theo tháng / tuần (mục <a href="#level">5</a>).</td><td>Admin</td><td>—</td></tr>
@@ -286,7 +286,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
     <tr><td><span class="path">Timesheets › Public Timesheet</span></td><td>Xem, kiểm tra, Publish dòng Public; lọc <b>From Internal</b>, nhóm theo <b>Public Timesheet Batch</b>.</td></tr>
     <tr><td><span class="path">Timesheets › Public Field Rules</span></td><td>Quy tắc lấy giá trị từng trường khi gộp Internal → Public (mục <a href="#field-rules">13</a>).</td></tr>
     <tr><td><span class="path">Timesheets › OT Categories</span> · <span class="path">Flex Reasons</span></td><td>Danh mục loại OT, lý do Flex.</td></tr>
-    <tr><td><span class="path">Headcount Change › Configuration › Processes</span></td><td>Cấu hình Process: Levels, Errors, Goal Speed, Goal Quality, <b>Public by Process</b>, Use Project Tracker.</td></tr>
+    <tr><td><span class="path">Headcount Change › Configuration › Processes</span></td><td>Cấu hình Process: 3 cờ Manage Tasks by Process, Log Public Timesheet by Process, Enable Task Definition; các tab Levels, Errors, Goal Speed, Goal Quality.</td></tr>
     <tr><td><span class="path">Employees › hồ sơ</span></td><td>Current Project Assignments, <b>Public Agent Name</b>.</td></tr>
   </table></div>
 
@@ -332,7 +332,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
   </div>
 
   <h3>F. Wizard Import QA Errors</h3>
-  <div class="lane"><span class="btn l">Download Template</span><span class="ar">→</span><span>điền Excel</span><span class="ar">→</span><span>upload</span><span class="ar">→</span><span class="btn">Check File</span><span class="ar">→</span><span>xem kết quả</span><span class="ar">→</span><span class="btn">Apply</span></div>
+  <div class="lane"><span class="btn l">Download Template</span><span class="ar">→</span><span>điền form mẫu VDX</span><span class="ar">→</span><span>upload</span><span class="ar">→</span><span class="btn">Check File</span><span class="ar">→</span><span>xem kết quả</span><span class="ar">→</span><span class="btn">Apply</span></div>
   <p class="note">Bấm Apply thì lỗi của mọi dòng có trong file bị <b>thay thế</b>. Hàng Not Found hoặc Conflict được bỏ qua, dòng đó giữ nguyên. <b>Upload Another File</b> để làm lại.</p>
 </section>
 
@@ -340,45 +340,210 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
 <!-- 4 -->
 <section id="master">
   <div class="sec-h"><div class="num">4</div><h2>Chặng 1 · Master data &amp; cấu hình Process</h2></div>
-  <p class="sec-sub">Khai đủ trước khi cho Agent log. Thiếu master data thì hệ thống không xác định được Level, Goal hay danh sách lỗi.</p>
+  <p class="sec-sub">Mọi chặng phía sau đều tra dữ liệu ở đây. Agent log, QA chấm, báo cáo tính Level hay Goal đều dựa vào master data, nên phải khai đủ và đúng trước khi cho Agent log.</p>
+
+  <h3>Master data trả lời 5 câu hỏi</h3>
+  <div class="tbl"><table>
+    <tr><th style="width:34%">Hệ thống cần biết</th><th>Lấy từ master data nào</th></tr>
+    <tr><td><b>Ai</b> làm, thuộc Process nào, làm từ bao giờ?</td><td>Employee, Current Project Assignments, Working Calendar &amp; Shift</td></tr>
+    <tr><td><b>Làm việc gì</b>, thuộc loại nào?</td><td>Category, Sub-category, Task Type, Platform, Task Definition</td></tr>
+    <tr><td><b>Đo năng suất</b> bằng đơn vị gì, tính xuôi hay ngược?</td><td>Productivity Unit</td></tr>
+    <tr><td>Người đó đang ở <b>Level</b> nào?</td><td>Level Set (master chung, gán vào Process)</td></tr>
+    <tr><td>Level đó phải đạt <b>chỉ tiêu</b> nào, có thể mắc <b>lỗi</b> gì?</td><td>Goal Speed, Goal Quality, Errors (khai trên từng Process)</td></tr>
+  </table></div>
 
   <h3>Thứ tự khai báo</h3>
-  <div class="tbl"><table>
-    <tr><th style="width:5%">#</th><th style="width:24%">Master data</th><th>Cần khai</th><th style="width:28%">Để làm gì</th></tr>
-    <tr><td>1</td><td><b>Employee</b></td><td>Mã NV, tên, tài khoản, Public Agent Name (nếu Public theo Agent)</td><td>Xác định ai log</td></tr>
-    <tr><td>2</td><td><b>Current Project Assignments</b></td><td>Cluster, Group, Project, Process, Agent Type, Calendar, Shift, Effective From / To</td><td>Xác định CORE và thâm niên</td></tr>
-    <tr><td>3</td><td><b>Working Calendar &amp; Shift</b></td><td>Lịch, ca, số giờ / ngày</td><td>Standard Hours, quy đổi giờ FLEX</td></tr>
-    <tr><td>4</td><td><b>Category, Sub-category, Task Type, Platform</b></td><td>Danh mục phân loại</td><td>Làm Scope tra lỗi và Goal</td></tr>
-    <tr><td>5</td><td><b>Task Definition</b></td><td>Task Definition, Sub-task Definition</td><td>Chuẩn hoá loại công việc</td></tr>
-    <tr><td>6</td><td><b>Productivity Unit</b></td><td>Đơn vị, Calculation Type</td><td>Cách tính năng suất</td></tr>
-    <tr><td>7</td><td><b>Agent Level Set</b></td><td>Month / Week, Level, mốc thâm niên, Level Group, gán Process</td><td>Xác định Level</td></tr>
-    <tr><td>8</td><td><b>Errors</b></td><td>Scope, Error Category / Type / Sub Type, Severity, Score</td><td>Danh mục lỗi cho QA</td></tr>
-    <tr><td>9</td><td><b>Goal Speed</b></td><td>Scope, Level, Productivity Unit, Goal</td><td>Chỉ tiêu năng suất</td></tr>
-    <tr><td>10</td><td><b>Goal Quality</b></td><td>Scope, Level, Error Rate max, Perfection Rate min, Quality Score min</td><td>Chỉ tiêu chất lượng</td></tr>
-    <tr><td>11</td><td><b>Flex Reason, Flex Reset Trigger, OT Category</b></td><td>Danh mục lý do</td><td>FLEX, reset FLEX, phân loại OT</td></tr>
-  </table></div>
+  <p>Khai từ trên xuống: mục sau tham chiếu mục trước. Ví dụ Goal Speed chọn Level, nên phải có Level Set trước; Errors chọn Category, nên phải có danh mục Category trước.</p>
+  <div class="flow mdflow">
+    <div class="s"><div class="i">1</div><b>Tổ chức</b><span>Cluster → Process, cờ cấu hình</span></div>
+    <div class="s"><div class="i">2</div><b>Nhân sự</b><span>Employee, Assignment, Lịch</span></div>
+    <div class="s"><div class="i">3</div><b>Phân loại</b><span>Category, Task Type, Platform</span></div>
+    <div class="s"><div class="i">4</div><b>Task Definition</b><span>Loại công việc chuẩn</span></div>
+    <div class="s"><div class="i">5</div><b>Productivity Unit</b><span>Đơn vị năng suất</span></div>
+    <div class="s"><div class="i">6</div><b>Level Set</b><span>Bộ mốc thâm niên</span></div>
+    <div class="s"><div class="i">7</div><b>Errors · Goal</b><span>Khai trên Process</span></div>
+  </div>
 
-  <h3>Các cờ cấu hình trên Process</h3>
-  <div class="tbl"><table>
-    <tr><th style="width:30%">Trường</th><th>Ý nghĩa</th></tr>
-    <tr><td><b>Use Project Tracker</b> / Manage Tasks by Process</td><td><b>Bật</b>: Task gắn cấp Process, chỉ Process này thấy. <b>Tắt</b>: Task gắn cấp Project (Process để trống), dùng chung cho các Process tắt cờ cùng Project. Chi tiết ở mục 6.</td></tr>
-    <tr><td><b>Enable Task Definition</b></td><td>Bật thì hiện trường Task Definition / Sub-task Definition, dùng làm Scope tra lỗi và Goal.</td></tr>
-    <tr><td><b>Level Set</b> (tab Levels, chỉ đọc)</td><td>Tự hiện bộ Level đã gán cho Process, kèm danh sách CORE và FLEX đang ở Level nào.</td></tr>
-    <tr><td><b>Tenure Calculation Scope</b></td><td>By Process / By Project, mặc định By Process. <span class="st p">Đề xuất V4</span></td></tr>
-    <tr><td><b>Public by Process</b></td><td>Bật: Public tổng hợp theo Process (Wayfair, CE). Tắt: Public theo từng Agent (Xometry).</td></tr>
-    <tr><td><b>HC Method</b></td><td>Cách tính Standard Hours: Follow Process HC Actual hoặc Allocate By Calendar.</td></tr>
-  </table></div>
+  <!-- 1 -->
+  <div class="mdi" id="md-org">
+    <div class="mdh"><span class="mdn">1</span><div><b>Cluster, Group, Project, Process</b><span class="path">Headcount Change › Configuration › Processes</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd>Dựng cơ cấu vận hành. <b>Process</b> là đơn vị nhỏ nhất và là nơi gắn cấu hình đánh giá. Mỗi dòng Internal luôn ghi Process để hệ thống biết lấy Level Set, Errors, Goal nào.</dd>
+      <dt>Khai gì</dt><dd>Tên, mã, cấp cha. Trên Process khai thêm các cờ ở bảng dưới. Trên Project khai <b>Customer Code</b> (thiếu thì không tạo được Public).</dd>
+      <dt>Ví dụ</dt><dd>Wayfair › Imagery › Perigold › <b>Perigold Roomba</b>. CE › … › <b>2Modern</b>.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Process sai thì cả dòng chấm theo cấu hình của Process khác: sai Level, sai Goal, danh sách lỗi sai.</dd>
+    </dl>
+    <h4>3 cờ trên form Process</h4>
+    <div class="tbl"><table>
+      <tr><th style="width:28%">Cờ</th><th>Tick thì sao · Không tick thì sao</th><th style="width:28%">Vì sao cần</th></tr>
+      <tr><td><b>Manage Tasks by Process</b></td><td><b>Tick</b>: Task gắn tới cấp Process, chỉ Process này thấy. <b>Không tick</b>: Task gắn cấp Project, dùng chung cho các Process cùng Project đang không tick.</td><td>Có team nhận việc theo từng ticket của khách, có team chỉ cần vài Task cố định để log giờ.</td></tr>
+      <tr><td><b>Log Public Timesheet by Process</b></td><td><b>Tick</b>: tạo Public gộp chung cả Process. <b>Không tick</b>: tạo Public gộp theo từng Agent.</td><td>Mỗi khách nhận báo cáo theo cách khác nhau (mục <a href="#public">12</a>).</td></tr>
+      <tr><td><b>Enable Task Definition</b></td><td><b>Tick</b>: hiện trường Task Definition / Sub-task Definition, dùng làm Scope khai lỗi và Goal. <b>Không tick</b>: không dùng Task Definition.</td><td>Khai lỗi, Goal một lần cho cả nhóm Task cùng bản chất (khối 6 bên dưới).</td></tr>
+    </table></div>
+    <h4>Trường cấu hình khác trên Process</h4>
+    <div class="tbl"><table>
+      <tr><th style="width:28%">Trường</th><th>Ý nghĩa</th></tr>
+      <tr><td><b>Level Set</b> · tab Levels</td><td>Bộ Level đã gán cho Process (gán từ master Level Set), kèm Tenure Unit và nhân sự đang ở Level nào.</td></tr>
+      <tr><td><b>Tenure Calculation Scope</b></td><td>By Process / By Project: chuyển Process trong cùng Project có giữ thâm niên không. <span class="st p">Đề xuất V4</span></td></tr>
+      <tr><td><b>HC Method</b></td><td>Follow Process HC Actual / Allocate by Calendar: cách tính Standard Hours cho báo cáo.</td></tr>
+    </table></div>
+  </div>
 
-  <h3>Scope: 6 loại, dùng chung cho Errors, Goal Speed, Goal Quality</h3>
-  <p>Mỗi tab (Errors, Goal Speed, Goal Quality) có Scope riêng, chọn một hoặc nhiều trong 6 loại. Chọn loại nào thì bảng hiện thêm cột loại đó.</p>
+  <!-- 2 -->
+  <div class="mdi">
+    <div class="mdh"><span class="mdn">2</span><div><b>Employee</b><span class="path">Employees</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd>Xác định <b>ai</b> log. Employee phải gắn tài khoản đăng nhập thì mới log được, và mỗi người chỉ Submit được dòng của chính mình.</dd>
+      <dt>Khai gì</dt><dd>Mã nhân viên, họ tên, tài khoản (User), <b>Public Agent Name</b> (tên hiện trên báo cáo gửi khách, mặc định = tên Employee).</dd>
+      <dt>Ví dụ</dt><dd>[12456] Than Dinh Huong Ly · Public Agent Name: Than Dinh Huong Ly. Có khách muốn tên tiếng Anh: Trần Thị Quyên → Tina Tran.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Không có User thì không đăng nhập log được. Import luôn tìm Employee theo <b>mã</b>, vì tên có thể trùng.</dd>
+    </dl>
+  </div>
+
+  <!-- 3 -->
+  <div class="mdi">
+    <div class="mdh"><span class="mdn">3</span><div><b>Current Project Assignments</b><span class="path">Employees › hồ sơ › Current Project Assignments</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd>Ghi nhận Agent được phân công <b>chính thức</b> (CORE) vào Process nào, từ ngày nào. Đây là gốc để tính <b>thâm niên</b>, từ đó ra <b>Level</b>; đồng thời cho biết lịch, ca của Agent tại Process đó.</dd>
+      <dt>Khai gì</dt><dd>Cluster, Group, Project, Process, Agent Type, Planned Hours, Working Shift, Calendar, Effective From / To.</dd>
+      <dt>Ví dụ</dt><dd>Mai vào 2Modern từ 01/05/2026. Hôm nay 25/12 → thâm niên ≈ 7,8 tháng → theo bộ mốc 0–2–6–12 ra L3.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Không có Assignment hiệu lực tại Date Report thì dòng <b>không có Level</b>, không so được Goal. Sai Effective From thì sai thâm niên, sai Level, sai chỉ tiêu.</dd>
+    </dl>
+    <p class="note">Home Process = Process trong Assignment. Agent làm hỗ trợ Process khác là FLEX, không khai Assignment mà khai ở Flex Employees của Task (mục <a href="#phan-cong">6</a>).</p>
+  </div>
+
+  <!-- 4 -->
+  <div class="mdi">
+    <div class="mdh"><span class="mdn">4</span><div><b>Working Calendar &amp; Working Shift</b><span class="path">Lịch làm việc, gán trong Assignment</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd>Cho hệ thống biết một ngày công của Agent là bao nhiêu giờ, một tuần làm mấy ngày.</dd>
+      <dt>Dùng vào</dt><dd>(1) Tính <b>Standard Hours</b> cho báo cáo. (2) Quy đổi giờ FLEX ra ngày công, rồi ra tuần / tháng thâm niên FLEX. (3) Xác định giờ thường và giờ OT.</dd>
+      <dt>Ví dụ</dt><dd>Lịch 8 giờ/ngày, 5,5 ngày/tuần. Agent FLEX 300 giờ → 37,5 ngày công → 1,57 tháng.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Sai số giờ/ngày thì thâm niên FLEX và Standard Hours đều sai.</dd>
+    </dl>
+  </div>
+
+  <!-- 5 -->
+  <div class="mdi">
+    <div class="mdh"><span class="mdn">5</span><div><b>Category, Sub-category, Task Type, Platform</b><span class="path">Danh mục, gắn trên Task</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd>Phân loại công việc theo cách khách và CENNOS đang theo dõi. Mỗi Task mang các thuộc tính này; khi khai lỗi và Goal, các thuộc tính này dùng làm <b>Scope</b> (tiêu chí áp dụng).</dd>
+      <dt>Ví dụ</dt><dd>Category: New Build / Update. Task Type: Data Entry. Platform: 2Modern. Sub-category phải thuộc một Category.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Task gắn sai Category thì QA thấy sai danh sách lỗi, Goal lấy sai dòng. Khi import Errors / Goal phải gõ <b>đúng tên đã có</b>, hệ thống không tự tạo danh mục mới.</dd>
+    </dl>
+  </div>
+
+  <!-- 6 -->
+  <div class="mdi hl" id="md-taskdef">
+    <div class="mdh"><span class="mdn">6</span><div><b>Task Definition &amp; Sub-task Definition</b><span class="path">Timesheets › Internal Timesheets › Task Definitions</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd>Gom các Task thực tế cùng bản chất về <b>một loại công việc chuẩn</b>, để khai lỗi và Goal <b>một lần</b> cho cả nhóm.</dd>
+      <dt>Phân biệt</dt><dd><b>Task ID</b> là công việc thực tế, sinh ra liên tục theo từng đơn của khách (WF001, WF002…). <b>Task Definition</b> là loại công việc (Photoshop, Image Processing…), ít khi đổi.</dd>
+    </dl>
+    <h4>Vì sao phải xây Task Definition</h4>
+    <p>Một Project có nhiều Task cùng là việc <b>Photoshop</b>, chỉ khác sản phẩm:</p>
+    <div class="grid2">
+      <div class="card"><div class="tag">Nếu khai lỗi theo Task ID</div>
+        <div class="tbl"><table style="min-width:0">
+          <tr><th>Task ID</th><th>Lỗi phải khai</th></tr>
+          <tr><td>WF001 · Photoshop ảnh sofa</td><td>8 dòng lỗi</td></tr>
+          <tr><td>WF002 · Photoshop ảnh bàn</td><td>8 dòng lỗi (lặp lại)</td></tr>
+          <tr><td>WF003 · Photoshop ảnh đèn</td><td>8 dòng lỗi (lặp lại)</td></tr>
+          <tr><td>… tuần sau thêm WF004, WF005</td><td>Lại phải <b>Add a line</b> thêm</td></tr>
+        </table></div>
+        <p>20 Task × 8 lỗi = <b>160 dòng</b>, trùng nhau. Quên khai cho Task mới thì QA mở dòng không có lỗi nào để chọn. Sửa điểm 1 lỗi phải sửa ở 20 chỗ. Goal Speed, Goal Quality cũng vậy.</p></div>
+      <div class="card hl"><div class="tag">Khai theo Task Definition</div>
+        <div class="tbl"><table style="min-width:0">
+          <tr><th>Task ID</th><th>Task Definition</th></tr>
+          <tr><td>WF001 · Photoshop ảnh sofa</td><td>Photoshop</td></tr>
+          <tr><td>WF002 · Photoshop ảnh bàn</td><td>Photoshop</td></tr>
+          <tr><td>WF003 · Photoshop ảnh đèn</td><td>Photoshop</td></tr>
+          <tr><td>WF004 (mới)</td><td>chỉ cần gắn Photoshop</td></tr>
+        </table></div>
+        <p>Khai <b>8 lỗi một lần</b> cho Photoshop. Task mới chỉ cần gắn đúng Task Definition là tự dùng được bộ lỗi và Goal. Sửa điểm sửa một chỗ.</p></div>
+    </div>
+    <dl>
+      <dt>Khai gì</dt><dd>Tên Definition, Project / Cluster / Group, Processes áp dụng. Sub-task Definition là cấp con, có Parent Definition (VD Image Processing › Image Resize).</dd>
+      <dt>Gắn vào đâu</dt><dd>Trên Task có trường <b>Task Definition</b>. Process phải bật <b>Enable Task Definition</b> thì trường này mới dùng làm Scope.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Task chưa gắn Definition thì không khớp các lỗi, Goal khai theo Definition.</dd>
+    </dl>
+  </div>
+
+  <!-- 7 -->
+  <div class="mdi">
+    <div class="mdh"><span class="mdn">7</span><div><b>Productivity Unit</b><span class="path">Danh mục, gắn trên Task</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd>Quy định năng suất đo bằng đơn vị gì và <b>đọc theo chiều nào</b>, để Actual và Goal so được với nhau.</dd>
+      <dt>Khai gì</dt><dd>Tên, mã, Cluster, <b>Productivity Calculation Type</b>. Trên dev có 4 loại: Unit per Time (Hour), Unit per Time (Day/Agent), Time per Unit (Minutes), Time per Unit (Hours).</dd>
+      <dt>Ví dụ</dt><dd><b>SKU/hour</b> (Unit per Time): 20 SKU/giờ, số càng <b>lớn</b> càng tốt. <b>min/part number</b> (Time per Unit): 5 phút/mã, số càng <b>nhỏ</b> càng tốt.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Chọn sai chiều thì Productivity Rate bị đảo: người nhanh thành chậm. Goal Speed chỉ khớp khi cùng Productivity Unit với Task.</dd>
+    </dl>
+  </div>
+
+  <!-- 8 -->
+  <div class="mdi hl" id="md-level">
+    <div class="mdh"><span class="mdn">8</span><div><b>Level Set (Agent Level)</b><span class="path">Timesheets › Internal Timesheets › Agent Level (Month) / (Week)</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd>Quy định thâm niên bao lâu thì ở Level nào. Level dùng để chọn đúng dòng Goal Speed, Goal Quality: người mới không bị đòi chỉ tiêu như người lâu năm.</dd>
+      <dt>Cách tổ chức</dt><dd>Là <b>master chung</b>, khai một lần rồi <b>gán cho một hoặc nhiều Process</b>. Mỗi Process chỉ thuộc một Level Set. Trên dev, bộ <i>CE 0–2–6–12–36–60</i> đang gán cho 62 Process.</dd>
+      <dt>Khai gì</dt><dd>Tên bộ, Tenure Unit (Month / Week), Clusters, Projects, Processes, các dòng mốc: Agent Level, Tenure From, Tenure To. Mốc liên tục, không chồng, không hở; Month bắt đầu từ 0, Week bắt đầu từ 1; chỉ dòng cuối để trống Tenure To.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Process chưa gán Level Set thì dòng không có Level, không so Goal theo Level.</dd>
+    </dl>
+    <p class="note">Ví dụ mốc tháng, tuần ở tab Level Set bên dưới. Cách tính thâm niên CORE và FLEX ở mục <a href="#level">5</a>.</p>
+  </div>
+
+  <!-- 9 -->
+  <div class="mdi">
+    <div class="mdh"><span class="mdn">9</span><div><b>Errors</b><span class="path">Form Process › tab Errors</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd>Danh mục lỗi QA được phép chọn khi chấm, kèm điểm trừ. Chuẩn hoá cách chấm giữa các QA.</dd>
+      <dt>Khai gì</dt><dd>Error Scope (chọn loại Scope trước, bảng hiện thêm cột tương ứng), Error Category, Error Type, Error Sub Type, Description, Severity (Critical / Major / Minor / No-score), Score, Effective From / To.</dd>
+      <dt>Khi QA chấm</dt><dd>Hiện <b>mọi</b> lỗi khớp với Task của dòng. Ô Scope để trống = áp cho mọi giá trị. Score được lưu cố định lúc chấm.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Không có lỗi khớp thì ô chọn lỗi báo "No records", QA không ghi được lỗi, không bấm được Rework Required.</dd>
+    </dl>
+  </div>
+
+  <!-- 10 -->
+  <div class="mdi">
+    <div class="mdh"><span class="mdn">10</span><div><b>Goal Speed</b><span class="path">Form Process › tab Goal Speed</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd>Chỉ tiêu năng suất theo Level, để tính <b>Productivity Rate</b> = Actual so với Goal.</dd>
+      <dt>Khai gì</dt><dd>Goal Speed Scope, Agent Level, Productivity Unit, Goal Speed (&gt; 0), hiệu lực.</dd>
+      <dt>Khi tính</dt><dd>Lấy dòng cùng Level at Date Report, cùng Productivity Unit với Task, khớp Scope <b>cụ thể nhất</b>.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Không có dòng khớp thì báo cáo không có Goal, không ra Productivity Rate.</dd>
+    </dl>
+  </div>
+
+  <!-- 11 -->
+  <div class="mdi">
+    <div class="mdh"><span class="mdn">11</span><div><b>Goal Quality</b><span class="path">Form Process › tab Goal Quality</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd>Chỉ tiêu chất lượng theo Level: Error Rate tối đa, Perfection Rate tối thiểu, Quality Score tối thiểu.</dd>
+      <dt>Khai gì</dt><dd>Goal Quality Scope, Agent Level, Error Rate (max), Perfection Rate (min), Quality Score (min, không bắt buộc), hiệu lực.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Không có dòng khớp thì báo cáo không đánh giá được đạt / không đạt chất lượng.</dd>
+    </dl>
+  </div>
+
+  <!-- 12 -->
+  <div class="mdi">
+    <div class="mdh"><span class="mdn">12</span><div><b>OT Category, Flex Reason, Flex Reset Trigger</b><span class="path">Timesheets › OT Categories · Flex Reasons · Internal Timesheets › Flex Reset Triggers</span></div></div>
+    <dl>
+      <dt>Mục đích</dt><dd><b>OT Category</b>: tách giờ làm thêm khỏi giờ thường (OT Weekday, OT Weekend…), vì giờ OT được tính và gửi khách riêng. <b>Flex Reason</b>: lý do mượn người sang Process khác. <b>Flex Reset Trigger</b>: lý do bắt buộc khi Reset Level FLEX, để sau này tra được vì sao reset.</dd>
+      <dt>Thiếu / sai thì sao</dt><dd>Không có OT Category thì Agent không tách được giờ OT, Submit quá 8 giờ bị chặn.</dd>
+    </dl>
+  </div>
+
+  <h3>Scope: tiêu chí áp dụng của Errors, Goal Speed, Goal Quality</h3>
+  <p>Mỗi tab (Errors, Goal Speed, Goal Quality) chọn Scope riêng, một hoặc nhiều loại. Chọn loại nào thì bảng hiện thêm cột loại đó.</p>
   <div class="grid3">
     <div class="card"><div class="tag">Theo phân loại</div><ul><li>Category</li><li>Sub-category <span class="mini">(phải thuộc Category)</span></li><li>Task Type</li><li>Platform</li></ul></div>
     <div class="card"><div class="tag">Theo loại công việc</div><ul><li>Task → Task Definition</li><li>Sub-task → Sub-task Definition <span class="mini">(phải thuộc Task Definition)</span></li></ul></div>
     <div class="card hl"><div class="tag">Quy tắc khớp</div><ul><li>Ô Scope để trống = áp cho mọi giá trị.</li><li>Goal: lấy dòng <b>cụ thể nhất</b>.</li><li>Errors: hiện <b>mọi</b> lỗi khớp.</li></ul></div>
   </div>
-  <div class="callout stop"><b>Không dùng Task ID làm Scope</b><p>Scope Task / Sub-task lấy theo <b>Task Definition</b>, không lấy Task ID của Project Tracker. Nếu khai theo Task ID, mỗi Task mới phát sinh lại phải khai lại toàn bộ lỗi và Goal.</p></div>
+  <div class="callout stop"><b>Không dùng Task ID làm Scope</b><p>Scope Task / Sub-task lấy theo <b>Task Definition</b>, không lấy Task ID. Lý do ở mục <a href="#md-taskdef">Task Definition</a> phía trên. Trên dev, bảng Errors có cả cột Task và Task Definition; cần thống nhất dùng Task Definition khi khai.</p></div>
 
   <h3>Ví dụ: Process dùng Scope = Category</h3>
+
   <div class="tabs" role="tablist" data-g="md">
     <button class="on" data-t="md1">Errors</button><button data-t="md2">Goal Speed</button><button data-t="md3">Goal Quality</button><button data-t="md4">Level Set</button>
   </div>
@@ -524,10 +689,10 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
   <div class="sec-h"><div class="num">6</div><h2>Chặng 2 · Phân công Task</h2></div>
   <p class="sec-sub">Agent chỉ thấy và log được Task có tên mình. TL / PM phải khai trước.</p>
 
-  <h3>Task gắn cấp nào: theo cờ Use Project Tracker của Process</h3>
+  <h3>Task gắn cấp nào: theo cờ Manage Tasks by Process</h3>
   <div class="grid2">
-    <div class="card hl"><div class="tag">Bật</div><h4>Task cấp Process</h4><ul><li>Task bắt buộc có Process, Project tự điền.</li><li>Task riêng của Process, Process khác không thấy.</li><li>Có KPI Tracker, đủ trường theo template.</li></ul></div>
-    <div class="card"><div class="tag">Tắt</div><h4>Task cấp Project</h4><ul><li>Task chỉ có Project, Process để trống.</li><li>Dùng chung cho mọi Process tắt cờ trong cùng Project.</li><li>Task tối thiểu: Project, Task ID, Task Name.</li></ul></div>
+    <div class="card hl"><div class="tag">Tick</div><h4>Task cấp Process</h4><ul><li>Task bắt buộc có Process, Project tự điền.</li><li>Task riêng của Process, Process khác không thấy.</li><li>Có KPI Tracker, đủ trường theo template.</li></ul></div>
+    <div class="card"><div class="tag">Không tick</div><h4>Task cấp Project</h4><ul><li>Task chỉ có Project, Process để trống.</li><li>Dùng chung cho mọi Process không tick cờ trong cùng Project.</li><li>Task tối thiểu: Project, Task ID, Task Name.</li></ul></div>
   </div>
   <p class="note">Dù Task gắn cấp nào, <b>dòng Internal luôn phải có Process</b>. Goal, Level, lỗi tính theo Process của dòng: hai người cùng Task nhưng khác Process thì mỗi dòng so Goal của Process mình.</p>
 
@@ -553,7 +718,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
     <li>Hùng chọn P3 (Home) → cũng thấy M-100, nhưng dòng có Process = P3.</li>
     <li>Lan ngày 11/11 chọn P3 (Flex) → log được, Is Flex tự tick. Ngày 13/11 không còn thấy P3.</li>
   </ul>
-  <p class="note">Ví dụ lấy theo sheet "Giải thích Use Project Tracker" của FS.</p>
+  <p class="note">Ví dụ lấy theo FS (sheet giải thích cờ Manage Tasks by Process).</p>
 
   <h3>Phân công hàng loạt</h3>
   <ol class="steps">
@@ -670,7 +835,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
   <h3>Bước 2 (cách nhanh) · Import QA Errors hàng loạt</h3>
   <p>QA thường phải chấm hàng trăm dòng, nên đây là cách làm <b>chính</b> cần hướng dẫn kỹ.</p>
   <ol class="steps">
-    <li>Vào <span class="path">Timesheets › Internal Timesheets › Import QA Errors</span>, hoặc tick các dòng trong To QA → <span class="btn l">Actions</span> › <b>Import QA Errors</b>. Bấm <span class="btn l">Download Template</span>.
+    <li>Vào <span class="path">Timesheets › Internal Timesheets › Import QA Errors</span>, hoặc tick các dòng trong To QA → <span class="btn l">Actions</span> › <b>Import QA Errors</b>. Bấm <span class="btn l">Download Template</span> để tải form Excel mẫu VDX gửi.
       <span class="res">File có 3 sheet: dữ liệu Internal Timesheet, danh mục Error Combinations của Process, Instructions.</span></li>
     <li>Điền trên Excel: Qty Checked, Qty Unit Error, Errors/Error Combination (copy từ sheet danh mục), Errors/Count, Errors/Note. Sửa Total Hours Logged nếu sai.</li>
     <li>Upload file, bấm <span class="btn l">Check File</span> để kiểm dữ liệu.</li>
@@ -800,15 +965,16 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
 <!-- 12 -->
 <section id="public">
   <div class="sec-h"><div class="num">12</div><h2>Internal → Public Timesheet</h2></div>
-  <p class="sec-sub">Gộp các dòng nội bộ đã Confirmed thành số liệu báo khách. Các bước và thông báo dưới đây anh đã chạy thật trên dev ngày 25/12/2026.</p>
+  <p class="sec-sub">Gộp các dòng nội bộ đã Confirmed thành số liệu báo khách. Các bước và thông báo dưới đây đã chạy thật trên dev ngày 25/12/2026.</p>
+  <div class="callout info"><b>Chức năng có thể dùng, không bắt buộc</b><p>Public có thể được tạo từ Internal, hoặc vẫn import như hiện tại. Hiện <b>Xometry</b> có nhu cầu tạo từ Internal; <b>Wayfair và CE</b> chưa có nhu cầu nhưng hệ thống đã build sẵn cả cách gộp theo Process.</p></div>
 
   <div class="callout info"><b>Một ý cần nhớ: luôn là gộp N dòng → 1 dòng</b><p>Cả Xometry lẫn Wayfair, CE đều gộp nhiều dòng Internal thành 1 dòng Public. Khác nhau ở <b>tiêu chí gộp</b>: có tách theo từng Agent hay không.</p></div>
 
   <div class="grid2">
-    <div class="card"><div class="tag">Public by Process = Tắt · Xometry</div><h4>Gộp theo từng Agent</h4>
+    <div class="card"><div class="tag">Log Public Timesheet by Process: không tick · Xometry</div><h4>Gộp theo từng Agent</h4>
       <p>Cùng <b>Process + Task + Date Report + OT Category + Employee</b> → 1 dòng.</p>
       <p>Agent Name = Public Agent Name của Employee. HC để trống.</p></div>
-    <div class="card hl"><div class="tag">Public by Process = Bật · Wayfair, CE</div><h4>Gộp chung cả Process</h4>
+    <div class="card hl"><div class="tag">Log Public Timesheet by Process: tick · Wayfair, CE</div><h4>Gộp chung cả Process</h4>
       <p>Cùng <b>Process + Task + Date Report + OT Category</b> → 1 dòng, cộng mọi Agent.</p>
       <p>Agent Name để trống. HC = số người trong nhóm.</p></div>
   </div>
@@ -816,7 +982,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
   <h3>Bước 0 · Kiểm tra trước khi tạo</h3>
   <div class="tbl"><table>
     <tr><th style="width:24%">Cần có</th><th style="width:30%">Khai ở đâu</th><th>Thiếu thì sao</th></tr>
-    <tr><td>Cờ <b>Public by Process</b></td><td>Form Process, cạnh Use Project Tracker</td><td>Gộp sai kiểu (theo Agent thay vì theo Process hoặc ngược lại)</td></tr>
+    <tr><td>Cờ <b>Log Public Timesheet by Process</b></td><td>Form Process</td><td>Gộp sai kiểu (theo Agent thay vì theo Process hoặc ngược lại)</td></tr>
     <tr><td><b>Public Agent Name</b></td><td>Hồ sơ Employee. Mặc định = tên Employee</td><td>Tạo theo Agent bị chặn</td></tr>
     <tr><td><b>Customer Code</b></td><td>Dòng Internal, hoặc Task, hoặc Customer của Project</td><td>Bị chặn. <span class="st y">Dev có, FS 1.22 chưa ghi</span></td></tr>
     <tr><td>Mọi dòng cùng nhóm đã <b>Confirmed</b></td><td>Luồng QA → Confirm</td><td>Bị chặn cả nhóm</td></tr>
@@ -833,14 +999,14 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
     <li>Bấm <span class="btn l">Create Public Timesheet</span> trên thanh nút (cạnh Confirm).</li>
     <li>Có lỗi: popup <b>Invalid Operation</b> liệt kê <b>tất cả</b> lỗi, không tạo dòng nào. Sửa hết rồi bấm lại.<br>
       Không lỗi: popup <i>"Create n Public Timesheet lines from m Internal lines?"</i> → <span class="btn">Confirm</span>.
-      <span class="res">n = số dòng Public sẽ tạo, m = số dòng Internal đã chọn. Kiểm tra n có đúng số nhóm em dự kiến không trước khi Confirm.</span></li>
+      <span class="res">n = số dòng Public sẽ tạo, m = số dòng Internal đã chọn. Kiểm tra n có đúng số nhóm dự kiến không trước khi Confirm.</span></li>
     <li>Hệ thống mở danh sách Public vừa tạo. Kiểm: <b>Source = From Internal</b>, <b>Public Timesheet Batch</b> dạng <code>I2P-YYYYMMDD-001</code>, <b>System Status = Draft</b>, giờ, Qty, Agent Name, HC.
       <span class="res">Trên dòng Internal, ô Public Line trỏ sang dòng Public. Trên Public, Internal Lines liệt kê các dòng nguồn.</span></li>
     <li>Kiểm xong thì Publish như hiện tại: <span class="btn l">Actions</span> › <b>Publish Timesheets</b>.</li>
   </ol>
   <div class="callout tip"><b>Xem lại một lần tạo</b><p>Vào <span class="path">Timesheets › Public Timesheet</span>, filter <b>From Internal</b>, Group By <b>Public Timesheet Batch</b>. Mỗi lần bấm Confirm sinh 1 mã Batch.</p></div>
 
-  <h3>Thông báo chặn (anh đã gặp trên dev)</h3>
+  <h3>Thông báo chặn (đã gặp trên dev)</h3>
   <div class="tbl"><table>
     <tr><th style="width:26%">Tình huống</th><th>Thông báo trên hệ thống</th><th style="width:22%">Cách xử lý</th></tr>
     <tr><td>Dòng chưa Confirmed</td><td><code>INT-…: only Confirmed lines can be sent to Public Timesheet.</code></td><td>Đi hết QA → Confirm</td></tr>
@@ -876,7 +1042,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
     <p class="note">Giờ cộng cả dòng sửa (3 + 2 + 1 = 6). Qty <b>không</b> cộng dòng sửa (25 + 20 = 45). Productivity tính lại: 45 ÷ 6 = 7,5.</p>
   </div>
   <div class="tabp" id="px3">
-    <p>Process <b>Gen AI Test</b> (Wayfair, Public by Process bật), Task <b>Training/Testing</b>, 25/12/2026.</p>
+    <p>Process <b>Gen AI Test</b> (Wayfair, tick Log Public Timesheet by Process), Task <b>Training/Testing</b>, 25/12/2026.</p>
     <div class="tbl"><table>
       <tr><th>Dòng Internal</th><th>Employee</th><th>Giờ</th><th>Qty</th><th>Batch ID</th><th>SKU</th><th>Productivity</th></tr>
       <tr><td>INT-WF-2612-073226</td><td>Trinh Thi Minh Tam</td><td>3</td><td>25</td><td>BATCH-A</td><td>SKU-TEST-I2P</td><td>7,2 min/row</td></tr>
@@ -900,7 +1066,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
   <div class="sec-h"><div class="num">13</div><h2>Public Field Rules: công thức từng trường</h2></div>
   <p class="sec-sub">Mỗi trường có 1 mã quy tắc cho cách gộp theo Agent và 1 mã cho cách gộp theo Process. Bảng dưới có đủ 239 trường theo FS: 237 bản ghi lấy từ dev, đối chiếu từng dòng, cộng 2 trường hệ thống tự gán.</p>
 
-  <div class="callout tip"><b>Đối soát dev với FS (25/12/2026): khớp</b><p>FS có 239 trường, dev có 237 bản ghi. Hai trường thiếu là <b>Public Timesheet Batch</b> và <b>Source</b>: hệ thống tự gán bằng code nên không cần nằm trong bảng rule (anh đã thấy cả hai được ghi đúng khi tạo). 237 trường còn lại: <b>0 trường lệch rule</b>, không có bản ghi bị tắt (Active).</p></div>
+  <div class="callout tip"><b>Đối soát dev với FS (25/12/2026): khớp</b><p>FS có 239 trường, dev có 237 bản ghi. Hai trường thiếu là <b>Public Timesheet Batch</b> và <b>Source</b>: hệ thống tự gán bằng code nên không cần nằm trong bảng rule (cả hai đã được ghi đúng khi tạo thử). 237 trường còn lại: <b>0 trường lệch rule</b>, không có bản ghi bị tắt (Active).</p></div>
 
   <h3>Câu hỏi duy nhất của mọi mã</h3>
   <p>Gộp nhiều dòng Internal thành 1 dòng Public thì <b>ô này lấy giá trị nào?</b> Ví dụ dùng chung cho bảng dưới:</p>
@@ -977,7 +1143,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
   <div class="tbl"><table>
     <tr><th style="width:4%">#</th><th style="width:22%">Trường</th><th style="width:12%">Rule hiện tại</th><th>Rủi ro</th><th style="width:26%">Câu hỏi / đề xuất</th></tr>
     <tr><td>1</td><td>Batch ID, Batch Name, Ticket ID, SKU, Supplier…</td><td>SAME / SAME</td><td>Gộp theo Process, mỗi Agent làm batch khác nhau thì trên Public <b>để trống</b>. Đã thấy trên dev.</td><td>Khách có cần thấy các mã này không? Cần thì đổi sang CONCAT.</td></tr>
-    <tr><td>2</td><td>Hour Type, Work Type, Billing Process/Task</td><td>SAME / SAME</td><td>Khác nhau trong nhóm thì để trống → <b>mất thông tin tính tiền</b>.</td><td>FS đề xuất chặn khi lệch, hoặc đưa 3 trường vào tiêu chí gộp. Anh chưa test dev đã chặn chưa.</td></tr>
+    <tr><td>2</td><td>Hour Type, Work Type, Billing Process/Task</td><td>SAME / SAME</td><td>Khác nhau trong nhóm thì để trống → <b>mất thông tin tính tiền</b>.</td><td>FS đề xuất chặn khi lệch, hoặc đưa 3 trường vào tiêu chí gộp. Chưa test dev đã chặn chưa.</td></tr>
     <tr><td>3</td><td>Total Hours Logged</td><td>SUM / SUM</td><td>Cộng cả <b>giờ sửa</b> (Rework) vào giờ báo khách.</td><td>Giờ sửa có tính tiền cho khách không?</td></tr>
     <tr><td>4</td><td>Rework R1 / R2 / R3 Time (CE)</td><td>SUM / SUM</td><td>FS ghi đề xuất: dòng Internal để trống thì tự lấy giờ dòng sửa theo Round.</td><td>CE xác nhận cách lấy.</td></tr>
     <tr><td>5</td><td>Description</td><td>SAME / SAME</td><td>Khác nhau thì ra "/".</td><td>Khách có dùng cột này không?</td></tr>
@@ -1034,7 +1200,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
 <section id="hoi-dap">
   <div class="sec-h"><div class="num">15</div><h2>Hỏi đáp nhanh</h2></div>
   <p class="sec-sub">Những câu hay gặp khi mới dùng.</p>
-  <details><summary>Agent không thấy Task trong danh sách chọn?</summary><div>Kiểm tra Agent đã có tên trong <b>Employees</b> (hoặc Flex Employees còn hiệu lực tại Date Report) của Task chưa. Kiểm tra thêm cờ Use Project Tracker của Process: bật thì Task phải gắn đúng Process; tắt thì Task phải gắn cấp Project và để trống Process.</div></details>
+  <details><summary>Agent không thấy Task trong danh sách chọn?</summary><div>Kiểm tra Agent đã có tên trong <b>Employees</b> (hoặc Flex Employees còn hiệu lực tại Date Report) của Task chưa. Kiểm tra thêm cờ Manage Tasks by Process: tick thì Task phải gắn đúng Process; tắt thì Task phải gắn cấp Project và để trống Process.</div></details>
   <details><summary>Sao dòng của tôi không có Level?</summary><div>Process chưa được gán Level Set, hoặc Agent chưa có Current Project Assignment hiệu lực tại Date Report. Dòng FLEX lấy Level từ Flex Tenure của Process nhận; Process nhận chưa có Level Set thì Level để trống và không so Goal.</div></details>
   <details><summary>QA mở dòng nhưng ô chọn lỗi báo "No records"?</summary><div>Process của dòng chưa khai danh sách lỗi ở tab Errors, hoặc không lỗi nào khớp Scope của công việc (Category, Task Type…), hoặc lỗi đã hết hiệu lực.</div></details>
   <details><summary>Submit bị báo quá 8 giờ dù tôi làm thêm thật?</summary><div>Giảm giờ dòng hiện tại để tổng giờ thường trong ngày ≤ 8 h, rồi tạo dòng riêng cho phần thêm, chọn OT Category. Xem mục <a href="#log">Log &amp; Submit</a>.</div></details>
@@ -1063,7 +1229,7 @@ details>div{padding:0 16px 14px;color:var(--ink2)}
     <tr><td>9</td><td>Kiểm thử quyền cho từng nút và Data Scope.</td></tr>
     <tr><td>10</td><td><span class="st g">Đã xong 25/12</span> Đối soát Public Field Rules: dev 237 bản ghi khớp FS, 2 trường còn lại do hệ thống tự gán.</td></tr>
     <tr><td>11</td><td>Dev chặn tạo Public khi thiếu Customer Code: chưa có trong FS 1.22, cần bổ sung.</td></tr>
-    <tr><td>12</td><td>Dòng Internal tạo mới lưu Description bằng tên Task dù đã nhập nội dung khác (gặp khi anh tạo dòng test). Cần thử lại trên giao diện trước khi kết luận là lỗi.</td></tr>
+    <tr><td>12</td><td>Dòng Internal tạo mới lưu Description bằng tên Task dù đã nhập nội dung khác (gặp khi tạo dòng test). Cần thử lại trên giao diện trước khi kết luận là lỗi.</td></tr>
     <tr><td>13</td><td>Đã test Internal → Public cả 2 kiểu trên dev. Chưa test: tách dòng OT, dòng Flex khi gộp theo Process, CE, phân quyền nút Create Public, xoá rồi tạo lại, Publish.</td></tr>
     <tr><td>14</td><td>Các điểm rule cần chốt với CENNOS: xem bảng cuối <a href="#field-rules">mục 13</a>.</td></tr>
   </table></div>
@@ -1099,6 +1265,20 @@ footer{text-align:center;color:var(--ink3);font-size:13px;padding:10px 0 30px}
 .frt .tn{display:block;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink3);overflow-wrap:anywhere}
 .frt .sys{font-size:12px;color:var(--amb)}
 .frt tr.empty td{text-align:center;color:var(--ink3);padding:22px}
+.mdflow{grid-template-columns:repeat(7,1fr)}
+.mdi{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;background:var(--card)}
+.mdi.hl{border-color:var(--b500);background:var(--b50)}
+.mdh{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.mdh>div{display:flex;flex-direction:column;gap:4px}
+.mdh b{font-size:16.5px}
+.mdh .path{align-self:flex-start}
+.mdn{width:30px;height:30px;flex:none;border-radius:9px;background:var(--b700);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13.5px}
+.mdi dl{display:grid;grid-template-columns:150px 1fr;gap:6px 16px;margin:0 0 6px}
+.mdi dt{font-weight:700;color:light-dark(var(--b800),#8fd3ea);font-size:14px}
+.mdi dd{margin:0}
+.mdi h4{margin:14px 0 8px}
+@media(max-width:640px){.mdi dl{grid-template-columns:1fr}.mdi dt{margin-top:6px}.mdi{padding:14px}}
+
 </style>
 <button class="totop" id="totop" aria-label="Lên đầu trang">↑</button>
 
